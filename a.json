@@ -795,9 +795,9 @@
       "series": {
         "stopOnImdbMatch": true,
         "queries": [
-          "{imdb}",
           "{title}",
-          "{title_tmdb}"
+          "{title_tmdb}",
+          "{imdb}"
         ]
       },
       "search": {

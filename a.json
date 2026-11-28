@@ -801,17 +801,26 @@
         ]
       },
       "search": {
-        "url": "{base}/search?q={q}",
+        "url": "{base}/search/?q={q}",
         "maxCandidates": 3,
         "pick": [
+          "href\\s*=\\s*[\"'](?:https?:\\/\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+)?\\/?(dizi\\/[^/\"'?#\\\\]+)\\/?[\"']",
+          "href\\s*=\\s*\\\\?[\"']https?:\\\\?\\/\\\\?\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\?\\/(dizi\\\\?\\/[^\"\\\\/?#]+)\\\\?\\/?\\\\?[\"']",
           "href\\s*=\\s*[\"'](?:https?:\\/\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+)?\\/?(dizi\\/[^/\"'?#\\\\]+)\\/?[\"']",
           "href=\\\\\"https:\\\\/\\\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\/(dizi\\\\/[^\"\\\\]+)\\\\/\\\\\""
         ]
       },
       "steps": [
         {
+          "op": "replace",
+          "from": "page",
+          "pattern": "\\/",
+          "with": "/",
+          "as": "cleanPage"
+        },
+        {
           "op": "set",
-          "value": "{page}/",
+          "value": "{cleanPage}/",
           "as": "seriesUrl"
         },
         {

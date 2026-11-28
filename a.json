@@ -1690,7 +1690,8 @@
         "url": "{base}/api/search?q={q}",
         "maxCandidates": 3,
         "pick": [
-          "\"slug\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"contentableType\"\\s*:\\s*\"[^\"]*Series\""
+          "\"slug\"\\s*:\\s*\"([^\\\"]+)\"[^{}]*?\"contentableType\"\\s*:\\s*\"[^\\\"]*Series\"",
+          "\"contentableType\"\\s*:\\s*\"[^\\\"]*Series\"[^{}]*?\"slug\"\\s*:\\s*\"([^\\\"]+)\""
         ]
       },
       "steps": [
@@ -1718,8 +1719,14 @@
         {
           "op": "regex",
           "from": "seriesHtml",
-          "pattern": "href=\"(https://[^\"/]+/dizi/[^\"]+/sezon-{season}/bolum-{episode})(?![0-9])[^\"]*\"",
+          "pattern": "href\\s*=\\s*[\"'](?:https?://[^/\"']+)?/?(dizi/[^\"']*?/sezon-{season}/bolum-{episode}[^\"']*)[\"']",
+          "ignoreCase": true,
           "group": 1,
+          "as": "episodePath"
+        },
+        {
+          "op": "set",
+          "value": "{base}/{episodePath}",
           "as": "pageUrl"
         },
         {

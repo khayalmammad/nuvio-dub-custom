@@ -558,7 +558,7 @@
     },
     {
       "id": "hdfilmcehennemi",
-      "enabled": false,
+      "enabled": true,
       "audioDelayMs": 0,
       "label": "Türkçe Dublaj · FilmC",
       "lang": "tr",
@@ -662,7 +662,7 @@
     },
     {
       "id": "hdfilmcehennemi-rapidrame",
-      "enabled": false,
+      "enabled": true,
       "audioDelayMs": 0,
       "label": "Türkçe Dublaj · FilmC (R)",
       "lang": "tr",
@@ -782,7 +782,7 @@
     },
     {
       "id": "hdfilmcehennemi-dizi",
-      "enabled": false,
+      "enabled": true,
       "audioDelayMs": 0,
       "label": "Türkçe Dublaj · FilmC",
       "lang": "tr",

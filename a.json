@@ -812,49 +812,30 @@
       },
       "steps": [
         {
-          "op": "replace",
-          "from": "page",
-          "pattern": "\\/",
-          "with": "/",
-          "as": "cleanPage"
-        },
-        {
           "op": "set",
-          "value": "{cleanPage}/",
-          "as": "seriesUrl"
+          "value": "{base}/{page}/sezon-{season}/bolum-{episode}/",
+          "as": "episodeUrl"
         },
         {
           "op": "http_get",
-          "url": "{seriesUrl}",
+          "url": "{episodeUrl}",
           "referer": "{base}/",
-          "headers": {},
-          "as": "seriesHtml"
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+          },
+          "as": "html"
         },
         {
           "op": "check",
-          "from": "seriesHtml",
+          "from": "html",
           "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
           "ignoreCase": true,
           "expect": "imdb"
         },
         {
           "op": "regex",
-          "from": "seriesHtml",
-          "pattern": "href=\"(https://[^\"/]+/dizi/[^\"/]+/sezon-{season}/bolum-{episode}[^\"]*)\"",
-          "group": 1,
-          "as": "episodeUrl"
-        },
-        {
-          "op": "http_get",
-          "url": "{episodeUrl}",
-          "referer": "{seriesUrl}",
-          "headers": {},
-          "as": "html"
-        },
-        {
-          "op": "regex",
           "from": "html",
-          "pattern": "data-video=\"(\\d+)\"[^>]*>\\s*Rapidrame",
+          "pattern": "data-video=[\\\"'](\\d+)[\\\"'][^>]*>\\s*Rapidrame",
           "group": 1,
           "as": "vid"
         },
@@ -863,14 +844,15 @@
           "url": "{base}/video/{vid}/",
           "referer": "{episodeUrl}",
           "headers": {
-            "X-Requested-With": "fetch"
+            "X-Requested-With": "fetch",
+            "Accept": "application/json, text/plain, */*"
           },
           "as": "vresp"
         },
         {
           "op": "regex",
           "from": "vresp",
-          "pattern": "(?:rapidrame_id=|r?playerr?\\\\?/)([^&\"\\s\\\\/?]+)",
+          "pattern": "(?:rapidrame_id=|r?playerr?\\\\?/)([^&\\\"\\s\\\\/?]+)",
           "group": 1,
           "as": "rid"
         },
@@ -883,7 +865,9 @@
           "op": "http_get",
           "url": "{playerUrl}",
           "referer": "{base}/",
-          "headers": {},
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+          },
           "as": "playerHtml"
         },
         {

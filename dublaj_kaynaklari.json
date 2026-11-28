@@ -1,0 +1,1820 @@
+{
+  "schemaVersion": 1,
+  "autoSearch": true,
+  "providers": [
+    {
+      "id": "fullhdfilmizlesene",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FullHD",
+      "lang": "tr",
+      "base": "https://www.fullhdfilmizlesene.now",
+      "domainKey": "FullHDFilmizlesene",
+      "audioHeaders": {
+        "Origin": "{base}",
+        "Referer": "{base}/"
+      },
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{imdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/arama/{q}",
+        "maxCandidates": 3,
+        "pick": [
+          "<li[^>]*class=\"[^\"]*\\bfilm\\b[^\"]*\"[^>]*>(?:(?!</li>).)*?<a[^>]+href=\"([^\"]+)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "http_get",
+          "url": "{page}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:<title>[^<]*\\(|name=\"description\" content=\"[^\"]*\\()(\\d{4})\\)",
+          "expect": "year",
+          "tolerance": 1,
+          "required": true,
+          "skipIfImdbVerified": true
+        },
+        {
+          "op": "set",
+          "value": "Türkçe Dublaj",
+          "as": "dilBeklenen"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "turkce-dublaj-filmler-1\">\\s*(Türkçe Dublaj)\\s*</a>",
+          "ignoreCase": true,
+          "expect": "dilBeklenen",
+          "required": true
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "scx\\s*=\\s*(\\{.*?\\})\\s*;",
+          "dotAll": true,
+          "group": 1,
+          "as": "scx"
+        },
+        {
+          "op": "json_path",
+          "from": "scx",
+          "path": "atom.sx.t[0]"
+        },
+        {
+          "op": "rot13"
+        },
+        {
+          "op": "base64",
+          "as": "player"
+        },
+        {
+          "op": "http_get",
+          "url": "{player}",
+          "referer": "{base}/",
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "group": 1,
+          "patterns": [
+            "_p8\\s*=\\s*['\"]([^'\"]+)['\"]",
+            "\\bav\\('([^']+)'\\)"
+          ]
+        },
+        {
+          "op": "reverse"
+        },
+        {
+          "op": "base64",
+          "charset": "latin1"
+        },
+        {
+          "op": "shift_key",
+          "key": "K9L",
+          "mod": 5,
+          "add": 1,
+          "dir": "sub"
+        },
+        {
+          "op": "base64",
+          "charset": "utf-8",
+          "as": "decoded"
+        },
+        {
+          "op": "regex",
+          "from": "decoded",
+          "group": 1,
+          "as": "audioUrl",
+          "patterns": [
+            "[\"']?cm[\"']?\\s*:\\s*[\"']([^\"']+)[\"']",
+            "^\\s*(https://[^\\s\"'\\\\]+)\\s*$"
+          ]
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "selcukflix",
+      "enabled": false,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmS",
+      "lang": "tr",
+      "base": "https://selcukflix.app",
+      "domainKey": "SelcukFlixDub",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
+      },
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{imdb}",
+          "{title} {year}",
+          "{title_tmdb} {year}"
+        ]
+      },
+      "search": {
+        "url": "POST {base}/api/mj {\"action\":\"searchContent\",\"params\":[\"{q}\"]}",
+        "maxCandidates": 3,
+        "pick": [
+          "\"used_slug\"\\s*:\\s*\"(?:\\\\?/)?(film\\\\?/[^\"\\\\/?#]+(?:\\\\?/izle)?)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "replace",
+          "from": "page",
+          "pattern": "^(https://[^/]+/film/[^/?#]+)/?$",
+          "with": "\\1/izle",
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "\\\\?\"datePublished\\\\?\"\\s*:\\s*\\\\?\"(\\d{4})",
+          "expect": "year",
+          "tolerance": 1,
+          "required": true,
+          "skipIfImdbVerified": true
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "\\\\{0,3}\"label\\\\{0,3}\":\\\\{0,3}\"[^\"\\\\]*dublaj[^\"\\\\]*\\\\{0,3}\",(?:\\\\{0,3}\"quality\\\\{0,3}\":\\\\{0,3}\"[^\"\\\\]*\\\\{0,3}\",)?\\\\{0,3}\"href\\\\{0,3}\":\\\\{0,3}\"([^\"\\\\]+)",
+          "ignoreCase": true,
+          "group": 1,
+          "as": "dubHref"
+        },
+        {
+          "op": "replace",
+          "from": "dubHref",
+          "pattern": "\\\\u0026",
+          "with": "&"
+        },
+        {
+          "op": "set",
+          "value": "{base}{cur}",
+          "as": "dubUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{dubUrl}",
+          "referer": "{episodeUrl}",
+          "as": "dubHtml"
+        },
+        {
+          "op": "rsc_enc_decrypt",
+          "from": "dubHtml",
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{dubUrl}",
+          "as": "playerHtml"
+        },
+        {
+          "op": "js_object",
+          "from": "playerHtml",
+          "after": "window.NP_CONFIG",
+          "as": "npConfig"
+        },
+        {
+          "op": "regex",
+          "from": "npConfig",
+          "patterns": [
+            "\"kind\"\\s*:\\s*\"dub\"\\s*,\\s*\"master\"\\s*:\\s*\"([^\"]+)\"",
+            "\"master\"\\s*:\\s*\"([^\"]+)\""
+          ],
+          "group": 1,
+          "as": "master"
+        },
+        {
+          "op": "pichive_sign",
+          "from": "master",
+          "html": "playerHtml",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "selcukflix-dizi",
+      "enabled": false,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmS",
+      "lang": "tr",
+      "base": "https://selcukflix.app",
+      "domainKey": "SelcukFlixDub",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
+      },
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{imdb}",
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "POST {base}/api/mj {\"action\":\"searchContent\",\"params\":[\"{q}\"]}",
+        "maxCandidates": 3,
+        "pick": [
+          "\"used_slug\"\\s*:\\s*\"(?:\\\\?/)?(dizi\\\\?/[^\"\\\\/?#]+?)(?:-c\\d+)?\"",
+          "\"used_slug\"\\s*:\\s*\"(?:\\\\?/)?(dizi\\\\?/[^\"\\\\/?#]+)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "replace",
+          "from": "page",
+          "pattern": "^(https://[^/]+/dizi/[^/?#]+)/?$",
+          "with": "\\1",
+          "as": "seriesUrl"
+        },
+        {
+          "op": "set",
+          "value": "{seriesUrl}/sezon-{season}/bolum-{episode}",
+          "as": "episodeUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{episodeUrl}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "\\\\{0,3}\"label\\\\{0,3}\":\\\\{0,3}\"[^\"\\\\]*dublaj[^\"\\\\]*\\\\{0,3}\",(?:\\\\{0,3}\"quality\\\\{0,3}\":\\\\{0,3}\"[^\"\\\\]*\\\\{0,3}\",)?\\\\{0,3}\"href\\\\{0,3}\":\\\\{0,3}\"([^\"\\\\]+)",
+          "ignoreCase": true,
+          "group": 1,
+          "as": "dubHref"
+        },
+        {
+          "op": "replace",
+          "from": "dubHref",
+          "pattern": "\\\\u0026",
+          "with": "&"
+        },
+        {
+          "op": "set",
+          "value": "{base}{cur}",
+          "as": "dubUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{dubUrl}",
+          "referer": "{episodeUrl}",
+          "as": "dubHtml"
+        },
+        {
+          "op": "rsc_enc_decrypt",
+          "from": "dubHtml",
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{dubUrl}",
+          "as": "playerHtml"
+        },
+        {
+          "op": "js_object",
+          "from": "playerHtml",
+          "after": "window.NP_CONFIG",
+          "as": "npConfig"
+        },
+        {
+          "op": "regex",
+          "from": "npConfig",
+          "patterns": [
+            "\"kind\"\\s*:\\s*\"dub\"\\s*,\\s*\"master\"\\s*:\\s*\"([^\"]+)\"",
+            "\"master\"\\s*:\\s*\"([^\"]+)\""
+          ],
+          "group": 1,
+          "as": "master"
+        },
+        {
+          "op": "pichive_sign",
+          "from": "master",
+          "html": "playerHtml",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "dizigom-dizi",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · Dizigo",
+      "lang": "tr",
+      "base": "https://www.dizigom.news",
+      "domainKey": "DiziGomDub",
+      "audioHeaders": {
+        "Origin": "{base}",
+        "Referer": "{base}/"
+      },
+      "series": {
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/ara?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "href=\"(https://[^\\\"/]+/diziler/[^\"/]+/?)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "regex",
+          "from": "page",
+          "pattern": "/diziler/([a-z0-9-]+?)(?:-izle)?/?$",
+          "group": 1,
+          "as": "seriesSlug"
+        },
+        {
+          "op": "set",
+          "value": "{title}",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "['’`]",
+          "with": "",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "[^A-Za-z0-9]+",
+          "with": "-",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "^-+|-+$",
+          "with": "",
+          "as": "titleSlug"
+        },
+        {
+          "op": "regex",
+          "from": "seriesSlug",
+          "pattern": "^{titleSlug}(?:-izle)?(?:-(?:hd\\d*|md|us|uk|\\d{4}))?$",
+          "ignoreCase": true,
+          "group": 0,
+          "as": "slugOk"
+        },
+        {
+          "op": "set",
+          "value": "{base}/{seriesSlug}-{season}-sezon-{episode}-bolum/",
+          "as": "episodeUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{episodeUrl}",
+          "referer": "{page}",
+          "headers": {},
+          "as": "html"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "group": 1,
+          "as": "playerRaw",
+          "ignoreCase": true,
+          "patterns": [
+            "<iframe[^>]+src=\"(https://[a-z0-9.]*pilavyerplay\\.top/assets/js/s\\.php\\?s=[^\"]+)\"",
+            "(data-pv=\"[^\"]+\"[^>]*>\\s*</div>\\s*<script[^>]*\\ssrc=\"https://[^\"/]+/assets/js/core\\.js)"
+          ]
+        },
+        {
+          "op": "replace",
+          "from": "playerRaw",
+          "pattern": "^data-pv=\"([^\"]+)\"[\\s\\S]*?src=\"(https://[^\"/]+)/assets/js/core\\.js$",
+          "with": "\\2/assets/js/s.php?s=\\1",
+          "as": "playerUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{base}/",
+          "headers": {},
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "__PLAYER__\\s*=\\s*(\\{.*?\\})\\s*;?\\s*</script>",
+          "dotAll": true,
+          "group": 1,
+          "as": "playerJson"
+        },
+        {
+          "op": "json_path",
+          "from": "playerJson",
+          "path": "stream",
+          "as": "masterUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{masterUrl}",
+          "referer": "{base}/",
+          "headers": {},
+          "as": "masterText"
+        },
+        {
+          "op": "regex",
+          "from": "masterText",
+          "group": 1,
+          "as": "audioUri",
+          "patterns": [
+            "#EXT-X-MEDIA:[^\\n]*TYPE=AUDIO[^\\n]*LANGUAGE=\"tr[^\"]*\"[^\\n]*URI=\"([^\"]+)\"",
+            "#EXT-X-MEDIA:[^\\n]*TYPE=AUDIO[^\\n]*URI=\"([^\"]+)\"[^\\n]*LANGUAGE=\"tr",
+            "^(?![\\s\\S]*#EXT-X-MEDIA:[^\\n]*LANGUAGE=)[\\s\\S]*?#EXT-X-MEDIA:[^\\n]*TYPE=AUDIO[^\\n]*URI=\"([^\"]+)\""
+          ]
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^(https?://[^?#]*/)[^/?#]*(?:\\?.*)?$",
+          "with": "\\1",
+          "as": "masterDir"
+        },
+        {
+          "op": "set",
+          "value": "{masterDir}{audioUri}",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "hdfilmcehennemi",
+      "enabled": false,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmC",
+      "lang": "tr",
+      "base": "https://www.hdfilmcehennemi.nl",
+      "domainKey": "HDFilmCehennemi",
+      "audioHeaders": {
+        "Origin": "{base}",
+        "Referer": "{base}/"
+      },
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{imdb}",
+          "{title} {year}",
+          "{title_tmdb} {year}"
+        ]
+      },
+      "search": {
+        "url": "{base}/search?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "href=\\\\\"https:\\\\/\\\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\/([^\"\\\\]+)\\\\/\\\\\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}/",
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{base}/",
+          "headers": {},
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "<small>\\((\\d{4})\\)</small>\\s*</h1>",
+          "expect": "year",
+          "tolerance": 1,
+          "skipIfImdbVerified": true
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "rapidrame_id=([^&\"\\'\\s\\\\]+)",
+          "group": 1,
+          "as": "rid"
+        },
+        {
+          "op": "set",
+          "value": "{base}/playerr/{rid}/",
+          "as": "playerUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{base}/",
+          "headers": {},
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "<script[^>]*>((?:(?!</script>).)*?sources:(?:(?!</script>).)*)</script>",
+          "dotAll": true,
+          "group": 1,
+          "as": "script"
+        },
+        {
+          "op": "js_unpack",
+          "from": "script",
+          "as": "unpacked"
+        },
+        {
+          "op": "rapidrame_decode",
+          "from": "unpacked",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal",
+      "headers": {
+        "X-Requested-With": "fetch"
+      }
+    },
+    {
+      "id": "hdfilmcehennemi-rapidrame",
+      "enabled": false,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmC (R)",
+      "lang": "tr",
+      "base": "https://www.hdfilmcehennemi.nl",
+      "domainKey": "HDFilmCehennemi",
+      "audioHeaders": {
+        "Origin": "{base}",
+        "Referer": "{base}/"
+      },
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{imdb}",
+          "{title} {year}",
+          "{title_tmdb} {year}"
+        ]
+      },
+      "search": {
+        "url": "{base}/search?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "href=\\\\\"https:\\\\/\\\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\/([^\"\\\\]+)\\\\/\\\\\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}/",
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{base}/",
+          "headers": {},
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "<small>\\((\\d{4})\\)</small>\\s*</h1>",
+          "expect": "year",
+          "tolerance": 1,
+          "skipIfImdbVerified": true
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-video=\"(\\d+)\"[^>]*>\\s*Rapidrame",
+          "group": 1,
+          "as": "vid"
+        },
+        {
+          "op": "http_get",
+          "url": "{base}/video/{vid}/",
+          "referer": "{pageUrl}",
+          "headers": {
+            "X-Requested-With": "fetch"
+          },
+          "as": "vresp"
+        },
+        {
+          "op": "regex",
+          "from": "vresp",
+          "pattern": "(?:rapidrame_id=|r?playerr?\\\\?/)([^&\"\\s\\\\/?]+)",
+          "group": 1,
+          "as": "rid"
+        },
+        {
+          "op": "set",
+          "value": "{base}/playerr/{rid}/",
+          "as": "playerUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{base}/",
+          "headers": {},
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "<script[^>]*>((?:(?!</script>).)*?sources:(?:(?!</script>).)*)</script>",
+          "dotAll": true,
+          "group": 1,
+          "as": "script"
+        },
+        {
+          "op": "js_unpack",
+          "from": "script",
+          "as": "unpacked"
+        },
+        {
+          "op": "rapidrame_decode",
+          "from": "unpacked",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal",
+      "headers": {
+        "X-Requested-With": "fetch"
+      }
+    },
+    {
+      "id": "hdfilmcehennemi-dizi",
+      "enabled": false,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmC",
+      "lang": "tr",
+      "base": "https://www.hdfilmcehennemi.nl",
+      "domainKey": "HDFilmCehennemi",
+      "audioHeaders": {
+        "Origin": "{base}",
+        "Referer": "{base}/"
+      },
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{imdb}",
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/search?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "href=\\\\\"https:\\\\/\\\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\/(dizi\\\\/[^\"\\\\]+)\\\\/\\\\\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}/",
+          "as": "seriesUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{seriesUrl}",
+          "referer": "{base}/",
+          "headers": {},
+          "as": "seriesHtml"
+        },
+        {
+          "op": "check",
+          "from": "seriesHtml",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "seriesHtml",
+          "pattern": "href=\"(https://[^\"/]+/dizi/[^\"/]+/sezon-{season}/bolum-{episode}[^\"]*)\"",
+          "group": 1,
+          "as": "episodeUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{episodeUrl}",
+          "referer": "{seriesUrl}",
+          "headers": {},
+          "as": "html"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-video=\"(\\d+)\"[^>]*>\\s*Rapidrame",
+          "group": 1,
+          "as": "vid"
+        },
+        {
+          "op": "http_get",
+          "url": "{base}/video/{vid}/",
+          "referer": "{episodeUrl}",
+          "headers": {
+            "X-Requested-With": "fetch"
+          },
+          "as": "vresp"
+        },
+        {
+          "op": "regex",
+          "from": "vresp",
+          "pattern": "(?:rapidrame_id=|r?playerr?\\\\?/)([^&\"\\s\\\\/?]+)",
+          "group": 1,
+          "as": "rid"
+        },
+        {
+          "op": "set",
+          "value": "{base}/playerr/{rid}/",
+          "as": "playerUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{base}/",
+          "headers": {},
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "<script[^>]*>((?:(?!</script>).)*?sources:(?:(?!</script>).)*)</script>",
+          "dotAll": true,
+          "group": 1,
+          "as": "script"
+        },
+        {
+          "op": "js_unpack",
+          "from": "script",
+          "as": "unpacked"
+        },
+        {
+          "op": "rapidrame_decode",
+          "from": "unpacked",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal",
+      "headers": {
+        "X-Requested-With": "fetch"
+      }
+    },
+    {
+      "id": "dizipal",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmP",
+      "lang": "tr",
+      "base": "https://dizipal1599.com",
+      "domainKey": "DiziPalOrijinal",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
+      },
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title} {year}",
+          "{title_tmdb} {year}",
+          "{title}"
+        ]
+      },
+      "search": {
+        "url": "POST {base}/api/mj {\"action\":\"searchContent\",\"params\":[\"{q}\"]}",
+        "maxCandidates": 3,
+        "pick": [
+          "\"used_slug\"\\s*:\\s*\"(?:\\\\?/)?(movies\\\\?/[^\"\\\\/?#]+)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "http_get",
+          "url": "{page}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "\\\\?\"datePublished\\\\?\"\\s*:\\s*\\\\?\"(\\d{4})",
+          "expect": "year",
+          "tolerance": 1,
+          "required": true,
+          "skipIfImdbVerified": true
+        },
+        {
+          "op": "rsc_enc_decrypt",
+          "from": "html",
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{page}",
+          "as": "playerHtml"
+        },
+        {
+          "op": "js_object",
+          "from": "playerHtml",
+          "after": "window.NP_CONFIG",
+          "as": "npConfig"
+        },
+        {
+          "op": "regex",
+          "from": "npConfig",
+          "group": 1,
+          "as": "master",
+          "patterns": [
+            "\"kind\"\\s*:\\s*\"dub\"\\s*,\\s*\"master\"\\s*:\\s*\"([^\"]+)\"",
+            "\"master\"\\s*:\\s*\"([^\"]+)\""
+          ]
+        },
+        {
+          "op": "pichive_sign",
+          "from": "master",
+          "html": "playerHtml",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "dizipal-dizi",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmP",
+      "lang": "tr",
+      "base": "https://dizipal1599.com",
+      "domainKey": "DiziPalOrijinal",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
+      },
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "POST {base}/api/mj {\"action\":\"searchContent\",\"params\":[\"{q}\"]}",
+        "maxCandidates": 3,
+        "pick": [
+          "\"used_slug\"\\s*:\\s*\"(?:\\\\?/)?(series\\\\?/[^\"\\\\/?#]+)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "http_get",
+          "url": "{page}",
+          "referer": "{base}/",
+          "as": "seriesHtml"
+        },
+        {
+          "op": "check",
+          "from": "seriesHtml",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "seriesHtml",
+          "group": 1,
+          "as": "episodePath",
+          "patterns": [
+            "(/bolum/[^\"?#\\\\\\s/]*-{season}x{episode}(?:-c\\d+)?)(?=[\\\\\"?#])"
+          ]
+        },
+        {
+          "op": "regex",
+          "from": "seriesHtml",
+          "dotAll": false,
+          "group": 0,
+          "as": "dubVar",
+          "pattern": "\\\\\"href\\\\\":\\\\\"{episodePath}\\\\\"[^}]*?\\\\\"dub\\\\\":true"
+        },
+        {
+          "op": "replace",
+          "from": "episodePath",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "episodePath"
+        },
+        {
+          "op": "set",
+          "value": "{base}{episodePath}",
+          "as": "episodeUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{episodeUrl}",
+          "referer": "{page}",
+          "as": "html"
+        },
+        {
+          "op": "rsc_enc_decrypt",
+          "from": "html",
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{episodeUrl}",
+          "as": "playerHtml"
+        },
+        {
+          "op": "js_object",
+          "from": "playerHtml",
+          "after": "window.NP_CONFIG",
+          "as": "npConfig"
+        },
+        {
+          "op": "regex",
+          "from": "npConfig",
+          "group": 1,
+          "as": "master",
+          "patterns": [
+            "\"kind\"\\s*:\\s*\"dub\"\\s*,\\s*\"master\"\\s*:\\s*\"([^\"]+)\"",
+            "\"master\"\\s*:\\s*\"([^\"]+)\""
+          ]
+        },
+        {
+          "op": "pichive_sign",
+          "from": "master",
+          "html": "playerHtml",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "setfilmizle",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmSe",
+      "lang": "tr",
+      "base": "https://www.setfilmizle.ltd",
+      "domainKey": "SetFilmIzle",
+      "headers": {
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+        "Accept": "*/*"
+      },
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/?s={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "<a[^>]*\\bclass=\\\"[^\\\"]*card-link[^\\\"]*\\\"[^>]*\\bhref=\\\"([^\\\"]*/film/[^\\\"]+)\\\"",
+          "<a[^>]*\\bhref=\\\"([^\\\"]*/film/[^\\\"]+)\\\"[^>]*\\bclass=\\\"[^\\\"]*card-link"
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}",
+          "as": "epPage"
+        },
+        {
+          "op": "http_get",
+          "url": "{epPage}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "<title>[^<]*\\((\\d{4})\\)",
+          "expect": "year",
+          "tolerance": 1,
+          "skipIfImdbVerified": true
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "id=\\\"stfPlayer\\\"\\s+data-post-id=\\\"(\\d+)\\\"",
+          "group": 1,
+          "as": "postId"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "video:\\s*\\\"([^\\\"]+)\\\"",
+          "group": 1,
+          "as": "nonce"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
+          "group": 1,
+          "as": "playerName"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
+          "group": 2,
+          "as": "partKey"
+        },
+        {
+          "op": "http_post",
+          "url": "{base}/wp-admin/admin-ajax.php",
+          "referer": "{epPage}",
+          "headers": {
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          "form": {
+            "action": "get_video_url",
+            "nonce": "{nonce}",
+            "post_id": "{postId}",
+            "player_name": "{playerName}",
+            "part_key": "{partKey}",
+            "taze": "1"
+          },
+          "as": "ajax"
+        },
+        {
+          "op": "json_path",
+          "from": "ajax",
+          "path": "data.stream.url",
+          "as": "bridgeUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{bridgeUrl}",
+          "referer": "{epPage}",
+          "as": "bridgeHtml"
+        },
+        {
+          "op": "regex",
+          "from": "bridgeHtml",
+          "pattern": "cerceve\\(\\s*\\\"b2\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*\\)",
+          "group": 1,
+          "as": "xorA"
+        },
+        {
+          "op": "regex",
+          "from": "bridgeHtml",
+          "pattern": "cerceve\\(\\s*\\\"b2\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*\\)",
+          "group": 2,
+          "as": "xorB"
+        },
+        {
+          "op": "xor_b64",
+          "a": "{xorA}",
+          "b": "{xorB}"
+        },
+        {
+          "op": "regex",
+          "from": "cur",
+          "pattern": "(?:^|\\|)(https?://[^|\\s]+)",
+          "group": 1,
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "https://setplay.sbs/",
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "src:\\s*\\\"([^\\\"]+)\\\"",
+          "group": 1,
+          "as": "srcRaw"
+        },
+        {
+          "op": "replace",
+          "from": "srcRaw",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "srcPath"
+        },
+        {
+          "op": "set",
+          "value": "{playerOrigin}{srcPath}",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "setfilmizle-dizi",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmSe",
+      "lang": "tr",
+      "base": "https://www.setfilmizle.ltd",
+      "domainKey": "SetFilmIzle",
+      "headers": {
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+        "Accept": "*/*"
+      },
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/?s={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "<a[^>]*\\bclass=\\\"[^\\\"]*card-link[^\\\"]*\\\"[^>]*\\bhref=\\\"([^\\\"]*/dizi/[^\\\"]+)\\\"",
+          "<a[^>]*\\bhref=\\\"([^\\\"]*/dizi/[^\\\"]+)\\\"[^>]*\\bclass=\\\"[^\\\"]*card-link"
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}",
+          "as": "seriesUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{seriesUrl}",
+          "referer": "{base}/",
+          "as": "seriesHtml"
+        },
+        {
+          "op": "check",
+          "from": "seriesHtml",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "seriesHtml",
+          "pattern": "href=\\\"(?:https?://[^\\\"/]+)?(/bolum/[^\\\"]*?-{season}-sezon-{episode}-bolum/?)\\\"",
+          "group": 1,
+          "as": "epPath"
+        },
+        {
+          "op": "set",
+          "value": "{base}{epPath}",
+          "as": "epPage"
+        },
+        {
+          "op": "http_get",
+          "url": "{epPage}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "id=\\\"stfPlayer\\\"\\s+data-post-id=\\\"(\\d+)\\\"",
+          "group": 1,
+          "as": "postId"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "video:\\s*\\\"([^\\\"]+)\\\"",
+          "group": 1,
+          "as": "nonce"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
+          "group": 1,
+          "as": "playerName"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
+          "group": 2,
+          "as": "partKey"
+        },
+        {
+          "op": "http_post",
+          "url": "{base}/wp-admin/admin-ajax.php",
+          "referer": "{epPage}",
+          "headers": {
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          "form": {
+            "action": "get_video_url",
+            "nonce": "{nonce}",
+            "post_id": "{postId}",
+            "player_name": "{playerName}",
+            "part_key": "{partKey}",
+            "taze": "1"
+          },
+          "as": "ajax"
+        },
+        {
+          "op": "json_path",
+          "from": "ajax",
+          "path": "data.stream.url",
+          "as": "bridgeUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{bridgeUrl}",
+          "referer": "{epPage}",
+          "as": "bridgeHtml"
+        },
+        {
+          "op": "regex",
+          "from": "bridgeHtml",
+          "pattern": "cerceve\\(\\s*\\\"b2\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*\\)",
+          "group": 1,
+          "as": "xorA"
+        },
+        {
+          "op": "regex",
+          "from": "bridgeHtml",
+          "pattern": "cerceve\\(\\s*\\\"b2\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*\\)",
+          "group": 2,
+          "as": "xorB"
+        },
+        {
+          "op": "xor_b64",
+          "a": "{xorA}",
+          "b": "{xorB}"
+        },
+        {
+          "op": "regex",
+          "from": "cur",
+          "pattern": "(?:^|\\|)(https?://[^|\\s]+)",
+          "group": 1,
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "https://setplay.sbs/",
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "src:\\s*\\\"([^\\\"]+)\\\"",
+          "group": 1,
+          "as": "srcRaw"
+        },
+        {
+          "op": "replace",
+          "from": "srcRaw",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "srcPath"
+        },
+        {
+          "op": "set",
+          "value": "{playerOrigin}{srcPath}",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "hdfilmcehennemi2",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmC2",
+      "lang": "tr",
+      "base": "https://www.hdfilmcehennemi2.biz",
+      "domainKey": "HDFilmCehennemi2",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "audioHeaders": {
+        "Origin": "{embedOrigin}",
+        "Referer": "{embedOrigin}/"
+      },
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/api/search?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "\"slug\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"contentableType\"\\s*:\\s*\"[^\"]*Movie\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}/",
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{base}/",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+          },
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "imdb\\.com/title/(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "videoPlayerData\\(JSON\\.parse\\('(.*?)'\\)",
+          "group": 1,
+          "as": "rawData",
+          "dotAll": true
+        },
+        {
+          "op": "replace",
+          "from": "rawData",
+          "pattern": "\\\\u0022",
+          "with": "\"",
+          "as": "vpd"
+        },
+        {
+          "op": "regex",
+          "from": "vpd",
+          "pattern": "\"link\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"service_slug\"\\s*:\\s*\"vip\"",
+          "group": 1,
+          "as": "vipLink"
+        },
+        {
+          "op": "set",
+          "value": "https://vidload.top/player/{vipLink}",
+          "as": "embedUrl"
+        },
+        {
+          "op": "set",
+          "value": "https://vidload.top",
+          "as": "embedOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{embedUrl}",
+          "referer": "{pageUrl}",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "Sec-Fetch-Dest": "iframe",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "cross-site"
+          },
+          "as": "embedHtml"
+        },
+        {
+          "op": "regex",
+          "from": "embedHtml",
+          "pattern": "JSON\\.parse\\('([^']+)'\\)",
+          "group": 1,
+          "as": "embedRaw"
+        },
+        {
+          "op": "replace",
+          "from": "embedRaw",
+          "pattern": "\\\\u0022",
+          "with": "\"",
+          "as": "e1"
+        },
+        {
+          "op": "replace",
+          "from": "e1",
+          "pattern": "\\\\u0026",
+          "with": "&",
+          "as": "e2"
+        },
+        {
+          "op": "replace",
+          "from": "e2",
+          "pattern": "\\\\+/",
+          "with": "/",
+          "as": "embedJson"
+        },
+        {
+          "op": "regex",
+          "from": "embedJson",
+          "pattern": "\"file\"\\s*:\\s*\"(https?://[^\"]+?\\.m3u8[^\"]*)\"",
+          "group": 1,
+          "as": "masterUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "masterUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "hdfilmcehennemi2-dizi",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmC2",
+      "lang": "tr",
+      "base": "https://www.hdfilmcehennemi2.biz",
+      "domainKey": "HDFilmCehennemi2",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "audioHeaders": {
+        "Origin": "{embedOrigin}",
+        "Referer": "{embedOrigin}/"
+      },
+      "search": {
+        "url": "{base}/api/search?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "\"slug\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"contentableType\"\\s*:\\s*\"[^\"]*Series\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}",
+          "as": "seriesUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{seriesUrl}/",
+          "referer": "{base}/",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+          },
+          "as": "seriesHtml"
+        },
+        {
+          "op": "check",
+          "from": "seriesHtml",
+          "pattern": "imdb\\.com/title/(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "seriesHtml",
+          "pattern": "href=\"(https://[^\"/]+/dizi/[^\"]+/sezon-{season}/bolum-{episode})(?![0-9])[^\"]*\"",
+          "group": 1,
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{seriesUrl}/",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+          },
+          "as": "html"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "videoPlayerData\\(JSON\\.parse\\('(.*?)'\\)",
+          "group": 1,
+          "as": "rawData",
+          "dotAll": true
+        },
+        {
+          "op": "replace",
+          "from": "rawData",
+          "pattern": "\\\\u0022",
+          "with": "\"",
+          "as": "vpd"
+        },
+        {
+          "op": "regex",
+          "from": "vpd",
+          "pattern": "\"link\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"service_slug\"\\s*:\\s*\"vip\"",
+          "group": 1,
+          "as": "vipLink"
+        },
+        {
+          "op": "set",
+          "value": "https://vidload.top/player/{vipLink}",
+          "as": "embedUrl"
+        },
+        {
+          "op": "set",
+          "value": "https://vidload.top",
+          "as": "embedOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{embedUrl}",
+          "referer": "{pageUrl}",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "Sec-Fetch-Dest": "iframe",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "cross-site"
+          },
+          "as": "embedHtml"
+        },
+        {
+          "op": "regex",
+          "from": "embedHtml",
+          "pattern": "JSON\\.parse\\('([^']+)'\\)",
+          "group": 1,
+          "as": "embedRaw"
+        },
+        {
+          "op": "replace",
+          "from": "embedRaw",
+          "pattern": "\\\\u0022",
+          "with": "\"",
+          "as": "e1"
+        },
+        {
+          "op": "replace",
+          "from": "e1",
+          "pattern": "\\\\u0026",
+          "with": "&",
+          "as": "e2"
+        },
+        {
+          "op": "replace",
+          "from": "e2",
+          "pattern": "\\\\+/",
+          "with": "/",
+          "as": "embedJson"
+        },
+        {
+          "op": "regex",
+          "from": "embedJson",
+          "pattern": "\"file\"\\s*:\\s*\"(https?://[^\"]+?\\.m3u8[^\"]*)\"",
+          "group": 1,
+          "as": "masterUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "masterUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal",
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      }
+    }
+  ]
+}

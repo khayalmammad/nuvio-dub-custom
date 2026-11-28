@@ -813,58 +813,64 @@
       "steps": [
         {
           "op": "set",
-          "value": "{base}/{page}/sezon-{season}/bolum-{episode}/",
-          "as": "episodeUrl"
+          "value": "{base}/{page}/",
+          "as": "seriesUrl"
         },
         {
           "op": "http_get",
-          "url": "{episodeUrl}",
+          "url": "{seriesUrl}",
           "referer": "{base}/",
           "headers": {
             "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
           },
-          "as": "html"
+          "as": "seriesHtml"
         },
         {
           "op": "check",
-          "from": "html",
+          "from": "seriesHtml",
           "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
           "ignoreCase": true,
           "expect": "imdb"
         },
         {
           "op": "regex",
-          "from": "html",
-          "pattern": "data-video=[\\\"'](\\d+)[\\\"'][^>]*>\\s*Rapidrame",
+          "from": "seriesHtml",
+          "pattern": "href\\s*=\\s*[\\\"'](?:https?:\\/\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+)?\\/?(dizi\\/[^\\\"'?#]*?(?:{season}-sezon-{episode}-bolum|sezon[\\/-]?{season}[^\\\"'?#]*?bolum[\\/-]?{episode})[^\\\"'?#]*)[\\\"']",
           "group": 1,
-          "as": "vid"
-        },
-        {
-          "op": "http_get",
-          "url": "{base}/video/{vid}/",
-          "referer": "{episodeUrl}",
-          "headers": {
-            "X-Requested-With": "fetch",
-            "Accept": "application/json, text/plain, */*"
-          },
-          "as": "vresp"
-        },
-        {
-          "op": "regex",
-          "from": "vresp",
-          "pattern": "(?:rapidrame_id=|r?playerr?\\\\?/)([^&\\\"\\s\\\\/?]+)",
-          "group": 1,
-          "as": "rid"
+          "as": "episodePath"
         },
         {
           "op": "set",
-          "value": "{base}/playerr/{rid}/",
+          "value": "{base}/{episodePath}",
+          "as": "episodeUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{episodeUrl}",
+          "referer": "{seriesUrl}",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+          },
+          "as": "html"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "<iframe\\b[^>]*?(?:data-src|src)\\s*=\\s*[\\\"']((?:https?:)?\\/\\/[^\\\"']*\\/rplayer\\/[^\\\"']+)",
+          "group": 1,
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^//",
+          "with": "https:",
           "as": "playerUrl"
         },
         {
           "op": "http_get",
           "url": "{playerUrl}",
-          "referer": "{base}/",
+          "referer": "{episodeUrl}",
           "headers": {
             "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
           },

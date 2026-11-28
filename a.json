@@ -804,6 +804,7 @@
         "url": "{base}/search?q={q}",
         "maxCandidates": 3,
         "pick": [
+          "href\\s*=\\s*[\"'](?:https?:\\/\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+)?\\/?(dizi\\/[^/\"'?#\\\\]+)\\/?[\"']",
           "href=\\\\\"https:\\\\/\\\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\/(dizi\\\\/[^\"\\\\]+)\\\\/\\\\\""
         ]
       },

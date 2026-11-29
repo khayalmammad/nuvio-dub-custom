@@ -2065,7 +2065,7 @@
         "url": "{base}/ara?q={q}",
         "maxCandidates": 3,
         "pick": [
-          "<a href=\"(https?:\\\\/\\\\/[^\\\"/]+/film/[^\\\"?#]+)\""
+          "<a href=\"(https?://[^\"/]+/film/[^\"?#]+)\""
         ]
       },
       "steps": [
@@ -2095,8 +2095,13 @@
           "as": "pv"
         },
         {
+          "op": "set",
+          "value": "{html}<script src=\"https://pilavyerplay.top/assets/js/core.js\"></script>",
+          "as": "coreSearchHtml"
+        },
+        {
           "op": "regex",
-          "from": "html",
+          "from": "coreSearchHtml",
           "pattern": "<script[^>]+src=\"([^\"]*core\\.js[^\"]*)\"",
           "group": 1,
           "as": "coreSrc"
@@ -2178,7 +2183,7 @@
         "url": "{base}/ara?q={q}",
         "maxCandidates": 3,
         "pick": [
-          "<a href=\"(https?:\\\\/\\\\/[^\\\"/]+/dizi/[^\\\"?#]+)\""
+          "<a href=\"(https?://[^\"/]+/dizi/[^\"?#]+)\""
         ]
       },
       "steps": [
@@ -2214,8 +2219,13 @@
           "as": "pv"
         },
         {
+          "op": "set",
+          "value": "{html}<script src=\"https://pilavyerplay.top/assets/js/core.js\"></script>",
+          "as": "coreSearchHtml"
+        },
+        {
           "op": "regex",
-          "from": "html",
+          "from": "coreSearchHtml",
           "pattern": "<script[^>]+src=\"([^\"]*core\\.js[^\"]*)\"",
           "group": 1,
           "as": "coreSrc"

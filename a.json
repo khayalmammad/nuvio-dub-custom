@@ -1609,45 +1609,69 @@
         {
           "op": "regex",
           "from": "html",
-          "pattern": "(?:data-post-id\\s*=\\s*[\"']|postid-)(\\d+)",
+          "patterns": [
+            "id=[\"']stfPlayer[\"'][^>]*data-post-id=[\"'](\\d+)[\"']",
+            "data-post-id=[\"'](\\d+)[\"']",
+            "postid-(\\d+)"
+          ],
+          "ignoreCase": true,
           "group": 1,
           "as": "postId"
         },
         {
           "op": "regex",
           "from": "html",
-          "pattern": "video:\\s*\\\"([^\\\"]+)\\\"",
+          "patterns": [
+            "STF_AJAX\\s*=\\s*\\{[\\s\\S]*?nonces\\s*:\\s*\\{[\\s\\S]*?video\\s*:\\s*[\"']([^\"']+)[\"']",
+            "video\\s*:\\s*[\"']([^\"']+)[\"']"
+          ],
+          "ignoreCase": true,
           "group": 1,
           "as": "nonce"
         },
         {
           "op": "regex",
           "from": "html",
-          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
+          "pattern": "STF_AJAX\\s*=\\s*\\{\\s*url\\s*:\\s*[\"']([^\"']+)[\"']",
+          "group": 1,
+          "as": "ajaxUrl"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "patterns": [
+            "data-part-group=[\"']turkcedublaj[\"'][\\s\\S]*?data-player-name=[\"']([^\"']*)[\"']\\s+data-part-key=[\"']([^\"']*)[\"']",
+            "data-player-name=[\"']([^\"']*)[\"']\\s+data-part-key=[\"']([^\"']*)[\"']"
+          ],
+          "ignoreCase": true,
           "group": 1,
           "as": "playerName"
         },
         {
           "op": "regex",
           "from": "html",
-          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
+          "patterns": [
+            "data-part-group=[\"']turkcedublaj[\"'][\\s\\S]*?data-player-name=[\"']([^\"']*)[\"']\\s+data-part-key=[\"']([^\"']*)[\"']",
+            "data-player-name=[\"']([^\"']*)[\"']\\s+data-part-key=[\"']([^\"']*)[\"']"
+          ],
+          "ignoreCase": true,
           "group": 2,
           "as": "partKey"
         },
         {
           "op": "http_post",
-          "url": "{base}/wp-admin/admin-ajax.php",
+          "url": "{ajaxUrl}",
           "referer": "{epPage}",
           "headers": {
-            "X-Requested-With": "XMLHttpRequest"
+            "X-Requested-With": "XMLHttpRequest",
+            "Origin": "{base}"
           },
           "form": {
             "action": "get_video_url",
             "nonce": "{nonce}",
             "post_id": "{postId}",
             "player_name": "{playerName}",
-            "part_key": "{partKey}",
-            "taze": "1"
+            "part_key": "{partKey}"
           },
           "as": "ajax"
         },

@@ -821,7 +821,9 @@
           "url": "{seriesUrl}",
           "referer": "{base}/",
           "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
           },
           "as": "seriesHtml"
         },
@@ -849,7 +851,9 @@
           "url": "{episodeUrl}",
           "referer": "{seriesUrl}",
           "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
           },
           "as": "html"
         },
@@ -872,7 +876,9 @@
           "url": "{playerUrl}",
           "referer": "{episodeUrl}",
           "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
           },
           "as": "playerHtml"
         },
@@ -903,7 +909,9 @@
       ],
       "result": "audioFinal",
       "headers": {
-        "X-Requested-With": "fetch"
+        "X-Requested-With": "fetch",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7"
       }
     },
     {

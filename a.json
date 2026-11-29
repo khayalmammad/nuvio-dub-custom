@@ -1409,28 +1409,28 @@
         {
           "op": "regex",
           "from": "html",
-          "pattern": "\\bdata-post-id\\s*=\\s*[\"'](\\d+)[\"']",
+          "pattern": "id=\\\"stfPlayer\\\"\\s+data-post-id=\\\"(\\d+)\\\"",
           "group": 1,
           "as": "postId"
         },
         {
           "op": "regex",
           "from": "html",
-          "pattern": "\\bvideo\\s*:\\s*[\"']([^\"']+)[\"']",
+          "pattern": "video:\\s*\\\"([^\\\"]+)\\\"",
           "group": 1,
           "as": "nonce"
         },
         {
           "op": "regex",
           "from": "html",
-          "pattern": "\\bdata-player-name\\s*=\\s*[\"']([^\"']+)[\"']",
+          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
           "group": 1,
           "as": "playerName"
         },
         {
           "op": "regex",
           "from": "html",
-          "pattern": "\\bdata-part-key\\s*=\\s*[\"']([^\"']+)[\"']",
+          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
           "group": 2,
           "as": "partKey"
         },
@@ -1439,8 +1439,7 @@
           "url": "{base}/wp-admin/admin-ajax.php",
           "referer": "{epPage}",
           "headers": {
-            "X-Requested-With": "XMLHttpRequest",
-            "Origin": "{base}"
+            "X-Requested-With": "XMLHttpRequest"
           },
           "form": {
             "action": "get_video_url",

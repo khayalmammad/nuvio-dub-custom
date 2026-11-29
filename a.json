@@ -813,7 +813,7 @@
       "steps": [
         {
           "op": "set",
-          "value": "{page}",
+          "value": "{page}/",
           "as": "seriesUrl"
         },
         {

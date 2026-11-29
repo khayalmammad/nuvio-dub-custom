@@ -1596,7 +1596,7 @@
         {
           "op": "http_get",
           "url": "{epPage}",
-          "referer": "{base}/",
+          "referer": "{seriesUrl}",
           "as": "html",
           "headers": {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -1614,50 +1614,35 @@
         {
           "op": "regex",
           "from": "html",
-          "ignoreCase": true,
           "group": 1,
           "as": "postId",
-          "pattern": "(?:data-post-id\\s*=\\s*[\"']|postid-)(\\d+)"
+          "pattern": "id=\"stfPlayer\"\\s+data-post-id=\"(\\d+)\""
         },
         {
           "op": "regex",
           "from": "html",
-          "patterns": [
-            "STF_AJAX\\s*=\\s*\\{[\\s\\S]*?nonces\\s*:\\s*\\{[\\s\\S]*?video\\s*:\\s*[\"']([^\"']+)[\"']",
-            "video\\s*:\\s*[\"']([^\"']+)[\"']"
-          ],
-          "ignoreCase": true,
           "group": 1,
-          "as": "nonce"
+          "as": "nonce",
+          "pattern": "video:\\s*\"([^\"]+)\""
+        },
+        {
+          "op": "set",
+          "as": "ajaxUrl",
+          "value": "{base}/wp-admin/admin-ajax.php"
         },
         {
           "op": "regex",
           "from": "html",
-          "pattern": "STF_AJAX\\s*=\\s*\\{\\s*url\\s*:\\s*[\"']([^\"']+)[\"']",
           "group": 1,
-          "as": "ajaxUrl"
+          "as": "playerName",
+          "pattern": "data-player-name=\"([^\"]*)\"\\s+data-part-key=\"([^\"]*)\""
         },
         {
           "op": "regex",
           "from": "html",
-          "patterns": [
-            "data-part-group=[\"']turkcedublaj[\"'][\\s\\S]*?data-player-name=[\"']([^\"']*)[\"']\\s+data-part-key=[\"']([^\"']*)[\"']",
-            "data-player-name=[\"']([^\"']*)[\"']\\s+data-part-key=[\"']([^\"']*)[\"']"
-          ],
-          "ignoreCase": true,
-          "group": 1,
-          "as": "playerName"
-        },
-        {
-          "op": "regex",
-          "from": "html",
-          "patterns": [
-            "data-part-group=[\"']turkcedublaj[\"'][\\s\\S]*?data-player-name=[\"']([^\"']*)[\"']\\s+data-part-key=[\"']([^\"']*)[\"']",
-            "data-player-name=[\"']([^\"']*)[\"']\\s+data-part-key=[\"']([^\"']*)[\"']"
-          ],
-          "ignoreCase": true,
           "group": 2,
-          "as": "partKey"
+          "as": "partKey",
+          "pattern": "data-player-name=\"([^\"]*)\"\\s+data-part-key=\"([^\"]*)\""
         },
         {
           "op": "http_post",
@@ -1672,7 +1657,8 @@
             "nonce": "{nonce}",
             "post_id": "{postId}",
             "player_name": "{playerName}",
-            "part_key": "{partKey}"
+            "part_key": "{partKey}",
+            "taze": "1"
           },
           "as": "ajax"
         },

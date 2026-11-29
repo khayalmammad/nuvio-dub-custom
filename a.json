@@ -1400,13 +1400,6 @@
           "as": "html"
         },
         {
-          "op": "check",
-          "from": "html",
-          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
-          "ignoreCase": true,
-          "expect": "imdb"
-        },
-        {
           "op": "regex",
           "from": "html",
           "pattern": "id=\\\"stfPlayer\\\"\\s+data-post-id=\\\"(\\d+)\\\"",

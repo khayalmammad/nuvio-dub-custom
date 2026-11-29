@@ -1531,6 +1531,206 @@
       "result": "audioFinal"
     },
     {
+      "id": "setfilmizle2-dizi",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmSe 2",
+      "lang": "tr",
+      "base": "https://www.setfilmizle.ltd",
+      "domainKey": "SetFilmIzle",
+      "headers": {
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+        "Accept": "*/*"
+      },
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/?s={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "<a[^>]*\\bclass=\\\"[^\\\"]*card-link[^\\\"]*\\\"[^>]*\\bhref=\\\"([^\\\"]*/dizi/[^\\\"]+)\\\"",
+          "<a[^>]*\\bhref=\\\"([^\\\"]*/dizi/[^\\\"]+)\\\"[^>]*\\bclass=\\\"[^\\\"]*card-link"
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}",
+          "as": "seriesUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{seriesUrl}",
+          "referer": "{base}/",
+          "as": "seriesHtml"
+        },
+        {
+          "op": "check",
+          "from": "seriesHtml",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "seriesHtml",
+          "pattern": "href=\\\"(?:https?://[^\\\"/]+)?(/bolum/[^\\\"]*?-{season}-sezon-{episode}-bolum/?)\\\"",
+          "group": 1,
+          "as": "epPath"
+        },
+        {
+          "op": "set",
+          "value": "{base}{epPath}",
+          "as": "epPage"
+        },
+        {
+          "op": "http_get",
+          "url": "{epPage}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "\\bdata-post-id\\s*=\\s*[\"'](\\d+)[\"']",
+          "group": 1,
+          "as": "postId"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "video:\\s*\\\"([^\\\"]+)\\\"",
+          "group": 1,
+          "as": "nonce"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
+          "group": 1,
+          "as": "playerName"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-player-name=\\\"([^\\\"]*)\\\"\\s+data-part-key=\\\"([^\\\"]*)\\\"",
+          "group": 2,
+          "as": "partKey"
+        },
+        {
+          "op": "http_post",
+          "url": "{base}/wp-admin/admin-ajax.php",
+          "referer": "{epPage}",
+          "headers": {
+            "X-Requested-With": "XMLHttpRequest"
+          },
+          "form": {
+            "action": "get_video_url",
+            "nonce": "{nonce}",
+            "post_id": "{postId}",
+            "player_name": "{playerName}",
+            "part_key": "{partKey}",
+            "taze": "1"
+          },
+          "as": "ajax"
+        },
+        {
+          "op": "json_path",
+          "from": "ajax",
+          "path": "data.stream.url",
+          "as": "bridgeUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{bridgeUrl}",
+          "referer": "{epPage}",
+          "as": "bridgeHtml"
+        },
+        {
+          "op": "regex",
+          "from": "bridgeHtml",
+          "pattern": "cerceve\\(\\s*\\\"b2\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*\\)",
+          "group": 1,
+          "as": "xorA"
+        },
+        {
+          "op": "regex",
+          "from": "bridgeHtml",
+          "pattern": "cerceve\\(\\s*\\\"b2\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*,\\s*\\\"([^\\\"]+)\\\"\\s*\\)",
+          "group": 2,
+          "as": "xorB"
+        },
+        {
+          "op": "xor_b64",
+          "a": "{xorA}",
+          "b": "{xorB}"
+        },
+        {
+          "op": "regex",
+          "from": "cur",
+          "pattern": "(?:^|\\|)(https?://[^|\\s]+)",
+          "group": 1,
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "https://setplay.sbs/",
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "src:\\s*\\\"([^\\\"]+)\\\"",
+          "group": 1,
+          "as": "srcRaw"
+        },
+        {
+          "op": "replace",
+          "from": "srcRaw",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "srcPath"
+        },
+        {
+          "op": "set",
+          "value": "{playerOrigin}{srcPath}",
+          "as": "audioUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "audioUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
       "id": "hdfilmcehennemi2",
       "enabled": true,
       "audioDelayMs": 0,

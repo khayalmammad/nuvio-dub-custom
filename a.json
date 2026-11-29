@@ -1609,14 +1609,10 @@
         {
           "op": "regex",
           "from": "html",
-          "patterns": [
-            "id=[\"']stfPlayer[\"'][^>]*data-post-id=[\"'](\\d+)[\"']",
-            "data-post-id=[\"'](\\d+)[\"']",
-            "postid-(\\d+)"
-          ],
           "ignoreCase": true,
           "group": 1,
-          "as": "postId"
+          "as": "postId",
+          "pattern": "(?:data-post-id\\s*=\\s*[\"']|postid-)(\\d+)"
         },
         {
           "op": "regex",

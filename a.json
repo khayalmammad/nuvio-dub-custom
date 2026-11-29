@@ -1582,8 +1582,10 @@
           "expect": "imdb"
         },
         {
-          "op": "set",
-          "value": "/bolum/ozark-2-sezon-10-bolum/",
+          "op": "regex",
+          "from": "seriesHtml",
+          "pattern": "href=\\\"(?:https?://[^\\\"/]+)?(/bolum/[^\\\"]*?-{season}-sezon-{episode}-bolum/?)\\\"",
+          "group": 1,
           "as": "epPath"
         },
         {

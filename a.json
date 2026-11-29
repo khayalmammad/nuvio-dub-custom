@@ -1409,7 +1409,7 @@
         {
           "op": "regex",
           "from": "html",
-          "pattern": "id=\\\"stfPlayer\\\"\\s+data-post-id=\\\"(\\d+)\\\"",
+          "pattern": "\\bdata-post-id\\s*=\\s*[\"'](\\d+)[\"']",
           "group": 1,
           "as": "postId"
         },

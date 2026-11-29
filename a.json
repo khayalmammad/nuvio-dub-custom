@@ -2034,6 +2034,239 @@
           "{title_tmdb}"
         ]
       }
+    },
+    {
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · DDiziBox",
+      "lang": "tr",
+      "base": "https://ddizibox.click",
+      "domainKey": "DDiziBox",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+        "Accept": "*/*"
+      },
+      "id": "ddizibox",
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{imdb}",
+          "{title} {year}",
+          "{title_tmdb} {year}"
+        ]
+      },
+      "search": {
+        "url": "{base}/ara?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "<a href=\"(https?:\\\\/\\\\/[^\\\"/]+/film/[^\\\"?#]+)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}",
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-pv=\"([^\"]+)\"",
+          "group": 1,
+          "as": "pv"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "<script[^>]+src=\"([^\"]*core\\.js[^\"]*)\"",
+          "group": 1,
+          "as": "coreSrc"
+        },
+        {
+          "op": "replace",
+          "from": "coreSrc",
+          "pattern": "/assets/js/core\\.js.*$",
+          "with": "",
+          "as": "playerBase"
+        },
+        {
+          "op": "regex",
+          "from": "playerBase",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "set",
+          "value": "{playerBase}/assets/js/s.php?s={pv}",
+          "as": "playerUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{pageUrl}",
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "window\\.__PLAYER__\\s*=\\s*(\\{[\\s\\S]*?\\});",
+          "dotAll": true,
+          "group": 1,
+          "as": "playerJson"
+        },
+        {
+          "op": "json_path",
+          "from": "playerJson",
+          "path": "stream",
+          "as": "masterUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "masterUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · DDiziBox",
+      "lang": "tr",
+      "base": "https://ddizibox.click",
+      "domainKey": "DDiziBox",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerUrl}",
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+        "Accept": "*/*"
+      },
+      "id": "ddizibox-dizi",
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/ara?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "<a href=\"(https?:\\\\/\\\\/[^\\\"/]+/dizi/[^\\\"?#]+)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "from": "page",
+          "value": "{page}",
+          "as": "seriesUrl"
+        },
+        {
+          "op": "set",
+          "value": "{seriesUrl}/sezon-{season}/bolum-{episode}",
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "data-pv=\"([^\"]+)\"",
+          "group": 1,
+          "as": "pv"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "<script[^>]+src=\"([^\"]*core\\.js[^\"]*)\"",
+          "group": 1,
+          "as": "coreSrc"
+        },
+        {
+          "op": "replace",
+          "from": "coreSrc",
+          "pattern": "/assets/js/core\\.js.*$",
+          "with": "",
+          "as": "playerBase"
+        },
+        {
+          "op": "regex",
+          "from": "playerBase",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "set",
+          "value": "{playerBase}/assets/js/s.php?s={pv}",
+          "as": "playerUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{pageUrl}",
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "window\\.__PLAYER__\\s*=\\s*(\\{[\\s\\S]*?\\});",
+          "dotAll": true,
+          "group": 1,
+          "as": "playerJson"
+        },
+        {
+          "op": "json_path",
+          "from": "playerJson",
+          "path": "stream",
+          "as": "masterUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "masterUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
     }
   ]
 }

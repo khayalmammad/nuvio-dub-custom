@@ -1609,7 +1609,7 @@
         {
           "op": "regex",
           "from": "html",
-          "pattern": "\\bdata-post-id\\s*=\\s*[\"'](\\d+)[\"']",
+          "pattern": "(?:data-post-id\\s*=\\s*[\"']|postid-)(\\d+)",
           "group": 1,
           "as": "postId"
         },

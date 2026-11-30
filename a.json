@@ -2432,10 +2432,22 @@
       },
       "steps": [
         {
-          "op": "regex",
-          "from": "page",
-          "pattern": "https?://(?:www\\.)?dizisol\\.com/([0-9]+)/?",
-          "group": 1,
+          "op": "set",
+          "value": "{page}",
+          "as": "tmdbUrl"
+        },
+        {
+          "op": "replace",
+          "from": "tmdbUrl",
+          "pattern": "^https?://[^/]+/",
+          "with": "",
+          "as": "tmdbId"
+        },
+        {
+          "op": "replace",
+          "from": "tmdbId",
+          "pattern": "[^0-9].*$",
+          "with": "",
           "as": "tmdbId"
         },
         {

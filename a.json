@@ -2434,7 +2434,7 @@
         {
           "op": "regex",
           "from": "page",
-          "pattern": "([0-9]+)",
+          "pattern": "https?://(?:www\\.)?dizisol\\.com/([0-9]+)/?",
           "group": 1,
           "as": "tmdbId"
         },

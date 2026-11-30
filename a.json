@@ -2426,8 +2426,8 @@
         "url": "{base}/api/movies/search?q={q}&paged=1&page=1&limit=30",
         "maxCandidates": 3,
         "pick": [
-          "\"tmdbId\"\\s*:\\s*(\\d+)(?=[^{}]{0,300}?(?:\\\"type\\\"|\\\"media_type\\\")\\s*:\\s*\"tv\")",
-          "(?:\\\"type\\\"|\\\"media_type\\\")\\s*:\\s*\\\"tv\\\"[^{}]{0,300}?\\\"tmdbId\\\"\\s*:\\s*(\\d+)"
+          "\"tmdbId\"\\s*:\\s*(\\d+)(?=[^{}]{0,300}?(?:\\\"type\\\"|\\\"media_type\\\"|\\\"mediaType\\\")\\s*:\\s*\\\"tv\\\")",
+          "(?:\\\"type\\\"|\\\"media_type\\\"|\\\"mediaType\\\")\\s*:\\s*\\\"tv\\\"[^{}]{0,300}?\\\"tmdbId\\\"\\s*:\\s*(\\d+)"
         ]
       },
       "steps": [
@@ -2451,9 +2451,19 @@
           "as": "movieId"
         },
         {
-          "op": "json_path",
+          "op": "regex",
           "from": "detail",
-          "path": "m3u8Url",
+          "pattern": "\"id\"\\s*:\\s*(\\d+)(?=[^{}]*?\"m3u8Url\"\\s*:\\s*\"(https?://[^\"]+\\.workers\\.dev[^\"]*)\")(?![^{}]*?\"isActive\"\\s*:\\s*false)",
+          "ignoreCase": true,
+          "group": 1,
+          "as": "sourceId"
+        },
+        {
+          "op": "regex",
+          "from": "detail",
+          "pattern": "\"id\"\\s*:\\s*(\\d+)(?=[^{}]*?\"m3u8Url\"\\s*:\\s*\"(https?://[^\"]+\\.workers\\.dev[^\"]*)\")(?![^{}]*?\"isActive\"\\s*:\\s*false)",
+          "ignoreCase": true,
+          "group": 2,
           "as": "playUrl"
         },
         {
@@ -2467,6 +2477,7 @@
           "op": "regex",
           "from": "playUrl",
           "pattern": "^https?://([a-z0-9-]+)\\.workers\\.dev",
+          "ignoreCase": true,
           "group": 1,
           "as": "provider"
         },
@@ -2485,6 +2496,18 @@
           "as": "provider"
         },
         {
+          "op": "http_get",
+          "url": "{playerOrigin}/viewer-proof",
+          "referer": "{base}/",
+          "as": "proofResponse"
+        },
+        {
+          "op": "json_path",
+          "from": "proofResponse",
+          "path": "proof",
+          "as": "networkProof"
+        },
+        {
           "op": "http_post",
           "url": "{base}/api/playback/{provider}",
           "referer": "{base}/",
@@ -2496,7 +2519,9 @@
           },
           "json": {
             "movieId": "{movieId}",
-            "playUrl": "{playUrl}"
+            "playUrl": "{playUrl}",
+            "sourceId": "{sourceId}",
+            "networkProof": "{networkProof}"
           },
           "as": "ticket"
         },

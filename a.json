@@ -2458,17 +2458,15 @@
         {
           "op": "regex",
           "from": "detail",
-          "pattern": "\\{(?=[^{}]*\"m3u8Url\"\\s*:\\s*\"(https?://[^\"]+\\.workers\\.dev[^\"]*)\")(?=[^{}]*\"id\"\\s*:\\s*\"?(\\d+)\"?)(?![^{}]*\"isActive\"\\s*:\\s*false)[^{}]*\\}",
-          "ignoreCase": true,
-          "group": 2,
+          "pattern": "\"id\"\\s*:\\s*(\\d+)[^}]*\"m3u8Url\"\\s*:\\s*\"(https?://[^\"]*\\.workers\\.dev[^\"]*)\"[^}]*\"isActive\"\\s*:\\s*true",
+          "group": 1,
           "as": "sourceId"
         },
         {
           "op": "regex",
           "from": "detail",
-          "pattern": "\\{(?=[^{}]*\"m3u8Url\"\\s*:\\s*\"(https?://[^\"]+\\.workers\\.dev[^\"]*)\")(?=[^{}]*\"id\"\\s*:\\s*\"?(\\d+)\"?)(?![^{}]*\"isActive\"\\s*:\\s*false)[^{}]*\\}",
-          "ignoreCase": true,
-          "group": 1,
+          "pattern": "\"id\"\\s*:\\s*(\\d+)[^}]*\"m3u8Url\"\\s*:\\s*\"(https?://[^\"]*\\.workers\\.dev[^\"]*)\"[^}]*\"isActive\"\\s*:\\s*true",
+          "group": 2,
           "as": "playUrl"
         },
         {

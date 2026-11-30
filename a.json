@@ -3203,6 +3203,13 @@
           "as": "seriesSlug"
         },
         {
+          "op": "replace",
+          "from": "seriesSlug",
+          "pattern": "(?:-(?:dizi|dizisi|izle|full|fullhd|hd\\\\d*|md|us|uk|online|turkce|dublaj|altyazili|19\\\\d{2}|20\\\\d{2}))*$",
+          "with": "",
+          "as": "seriesSlug"
+        },
+        {
           "op": "set",
           "value": "{title}",
           "as": "titleSlug"
@@ -3271,6 +3278,14 @@
           "as": "titleSlug"
         },
         {
+          "op": "check",
+          "from": "seriesSlug",
+          "pattern": "^([a-z0-9-]+)$",
+          "ignoreCase": true,
+          "expect": "titleSlug",
+          "required": true
+        },
+        {
           "op": "set",
           "value": "{title_tmdb}",
           "as": "titleTmdbSlug"
@@ -3337,14 +3352,6 @@
           "pattern": "^-+|-+$",
           "with": "",
           "as": "titleTmdbSlug"
-        },
-        {
-          "op": "regex",
-          "from": "seriesSlug",
-          "pattern": "^(?:{titleSlug}|{titleTmdbSlug})(?:-(?:dizi|dizisi|izle|full|fullhd|hd\\d*|md|us|uk|online|turkce|dublaj|altyazili|19\\d{2}|20\\d{2}))*$",
-          "ignoreCase": true,
-          "group": 0,
-          "as": "titleMatch"
         },
         {
           "op": "replace",

@@ -2481,7 +2481,7 @@
         {
           "op": "regex",
           "from": "playUrl",
-          "pattern": "^https?://([a-z0-9-]+)\\.workers\\.dev",
+          "pattern": "^https?://([a-z0-9-]+)(?:\\.[a-z0-9-]+)?\\.workers\\.dev",
           "ignoreCase": true,
           "group": 1,
           "as": "provider"

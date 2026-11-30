@@ -3191,27 +3191,43 @@
         "url": "{base}/?s={q}",
         "maxCandidates": 10,
         "pick": [
-          "<a\\b[^>]*href=\"([^\"]*/series/[^\"?#]+)\"[^>]*>(?:(?!<\\/a>)[\\s\\S]){0,4000}?(?:<h[23][^>]*>[^<]*\\b{title}\\b[^<]*<\\/h[23]>|alt=\"[^\"]*\\b{title}\\b[^\"]*\")(?:(?!<\\/a>)[\\s\\S]){0,4000}?<\\/a>",
-          "<a\\b[^>]*href=\"([^\"]*/series/[^\"?#]+)\"[^>]*>(?:(?!<\\/a>)[\\s\\S]){0,4000}?(?:<h[23][^>]*>[^<]*\\b{title_tmdb}\\b[^<]*<\\/h[23]>|alt=\"[^\"]*\\b{title_tmdb}\\b[^\"]*\")(?:(?!<\\/a>)[\\s\\S]){0,4000}?<\\/a>"
+          "<a\\b[^>]*href=\"([^\"]*/series/[^\"?#]+)\""
         ]
       },
       "steps": [
         {
-          "op": "replace",
-          "from": "page",
-          "pattern": "/+$",
-          "with": "",
-          "as": "contentUrl"
+          "op": "set",
+          "value": "{page}",
+          "as": "seriesUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{seriesUrl}",
+          "referer": "{base}/",
+          "as": "seriesHtml"
         },
         {
           "op": "set",
-          "value": "{contentUrl}/season/{season}/episode/{episode}",
+          "value": "{q}",
+          "as": "expectedSeriesTitle"
+        },
+        {
+          "op": "check",
+          "from": "seriesHtml",
+          "pattern": "<h1\\b[^>]*>\\s*([^<]+?)\\s*</h1>",
+          "ignoreCase": true,
+          "expect": "expectedSeriesTitle",
+          "required": true
+        },
+        {
+          "op": "set",
+          "value": "{seriesUrl}/season/{season}/episode/{episode}",
           "as": "pageUrl"
         },
         {
           "op": "http_get",
           "url": "{pageUrl}",
-          "referer": "{contentUrl}",
+          "referer": "{seriesUrl}",
           "as": "html"
         },
         {

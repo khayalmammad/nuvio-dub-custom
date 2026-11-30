@@ -3164,7 +3164,7 @@
     },
     {
       "id": "dizibol-dizi",
-      "enabled": true,
+      "enabled": false,
       "audioDelayMs": 0,
       "label": "Türkçe Dublaj · DiziBol",
       "lang": "tr",

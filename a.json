@@ -2444,13 +2444,6 @@
           "as": "tmdbId"
         },
         {
-          "op": "replace",
-          "from": "tmdbId",
-          "pattern": "[^0-9].*$",
-          "with": "",
-          "as": "tmdbId"
-        },
-        {
           "op": "http_get",
           "url": "{base}/api/movies/by-tmdb/{tmdbId}?season={season}&episode={episode}&type=tv",
           "referer": "{base}/",

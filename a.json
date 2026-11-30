@@ -3189,12 +3189,163 @@
       },
       "search": {
         "url": "{base}/?s={q}",
-        "maxCandidates": 3,
+        "maxCandidates": 10,
         "pick": [
           "<a\\b[^>]*href=\"([^\"]*/series/[^\"?#]+)\"[^>]*>([\\s\\S]{0,4000}?)<\\/a>"
         ]
       },
       "steps": [
+        {
+          "op": "regex",
+          "from": "page",
+          "pattern": "^https?://[^/]+/series/([^/?#]+)/?$",
+          "group": 1,
+          "as": "seriesSlug"
+        },
+        {
+          "op": "set",
+          "value": "{title}",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "[ıİI]",
+          "with": "i",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "[şŞ]",
+          "with": "s",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "[ğĞ]",
+          "with": "g",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "[çÇ]",
+          "with": "c",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "[öÖ]",
+          "with": "o",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "[üÜ]",
+          "with": "u",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "['’`]",
+          "with": "",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "[^A-Za-z0-9]+",
+          "with": "-",
+          "as": "titleSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleSlug",
+          "pattern": "^-+|-+$",
+          "with": "",
+          "as": "titleSlug"
+        },
+        {
+          "op": "set",
+          "value": "{title_tmdb}",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "[ıİI]",
+          "with": "i",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "[şŞ]",
+          "with": "s",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "[ğĞ]",
+          "with": "g",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "[çÇ]",
+          "with": "c",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "[öÖ]",
+          "with": "o",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "[üÜ]",
+          "with": "u",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "['’`]",
+          "with": "",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "[^A-Za-z0-9]+",
+          "with": "-",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "replace",
+          "from": "titleTmdbSlug",
+          "pattern": "^-+|-+$",
+          "with": "",
+          "as": "titleTmdbSlug"
+        },
+        {
+          "op": "regex",
+          "from": "seriesSlug",
+          "pattern": "^(?:{titleSlug}|{titleTmdbSlug})(?:-(?:dizi|dizisi|izle|full|fullhd|hd\\d*|md|us|uk|online|turkce|dublaj|altyazili|19\\d{2}|20\\d{2}))*$",
+          "ignoreCase": true,
+          "group": 0,
+          "as": "titleMatch"
+        },
         {
           "op": "replace",
           "from": "page",
@@ -3223,26 +3374,26 @@
         {
           "op": "regex",
           "from": "html",
-          "pattern": "data-pv=\"([^\"]+)\"",
+          "pattern": "data-pv=\\\"([^\\\"]+)\\\"",
           "group": 1,
           "as": "pv"
         },
         {
           "op": "set",
-          "value": "{html}<script src=\"https://pilavyerplay.top/assets/js/core.js\"></script>",
+          "value": "{html}<script src=\\\"https://pilavyerplay.top/assets/js/core.js\\\"></script>",
           "as": "coreSearchHtml"
         },
         {
           "op": "regex",
           "from": "coreSearchHtml",
-          "pattern": "<script[^>]+src=\"([^\"]*core\\.js[^\"]*)\"",
+          "pattern": "<script[^>]+src=\\\"([^\\\"]*core\\\\.js[^\\\"]*)\\\"",
           "group": 1,
           "as": "coreSrc"
         },
         {
           "op": "replace",
           "from": "coreSrc",
-          "pattern": "/assets/js/core\\.js.*$",
+          "pattern": "/assets/js/core\\\\.js.*$",
           "with": "",
           "as": "playerBase"
         },
@@ -3267,7 +3418,7 @@
         {
           "op": "regex",
           "from": "playerHtml",
-          "pattern": "window\\.__PLAYER__\\s*=\\s*(\\{[\\s\\S]*?\\});",
+          "pattern": "window\\\\.__PLAYER__\\\\s*=\\\\s*(\\\\{[\\\\s\\\\S]*?\\\\});",
           "dotAll": true,
           "group": 1,
           "as": "playerJson"

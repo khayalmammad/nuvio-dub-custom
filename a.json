@@ -2277,6 +2277,243 @@
         }
       ],
       "result": "audioFinal"
+    },
+    {
+      "id": "dizisol",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · DiziSol",
+      "lang": "tr",
+      "base": "https://dizisol.com",
+      "domainKey": "DiziSol",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9",
+        "Accept": "application/json, text/plain, */*"
+      },
+      "audioHeaders": {
+        "Origin": "{base}",
+        "Referer": "{base}/",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept": "*/*"
+      },
+      "movie": {
+        "queries": [
+          "{title} {year}",
+          "{title_tmdb} {year}",
+          "{title}"
+        ]
+      },
+      "search": {
+        "url": "{base}/api/movies/search?q={q}&paged=1&page=1&limit=30",
+        "maxCandidates": 3,
+        "pick": [
+          "\"tmdbId\"\\s*:\\s*(\\d+)(?=[^{}]{0,300}?(?:\\\"type\\\"|\\\"media_type\\\")\\s*:\\s*\"movie\")",
+          "(?:\\\"type\\\"|\\\"media_type\\\")\\s*:\\s*\\\"movie\\\"[^{}]{0,300}?\\\"tmdbId\\\"\\s*:\\s*(\\d+)"
+        ]
+      },
+      "steps": [
+        {
+          "op": "regex",
+          "from": "page",
+          "pattern": "(?:^|/)(\\d+)/?$",
+          "group": 1,
+          "as": "tmdbId"
+        },
+        {
+          "op": "http_get",
+          "url": "{base}/api/movies/by-tmdb/{tmdbId}?type=movie",
+          "referer": "{base}/",
+          "as": "detail"
+        },
+        {
+          "op": "json_path",
+          "from": "detail",
+          "path": "id",
+          "as": "movieId"
+        },
+        {
+          "op": "json_path",
+          "from": "detail",
+          "path": "m3u8Url",
+          "as": "playUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playUrl",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "regex",
+          "from": "playUrl",
+          "pattern": "^https?://([a-z0-9-]+)\\.workers\\.dev",
+          "group": 1,
+          "as": "provider"
+        },
+        {
+          "op": "replace",
+          "from": "provider",
+          "pattern": "^rapid$",
+          "with": "rapidrame",
+          "as": "provider"
+        },
+        {
+          "op": "replace",
+          "from": "provider",
+          "pattern": "^dizipal$",
+          "with": "dizipal3008",
+          "as": "provider"
+        },
+        {
+          "op": "http_post",
+          "url": "{base}/api/playback/{provider}",
+          "referer": "{base}/",
+          "headers": {
+            "Content-Type": "application/json",
+            "x-playback-intent": "{provider}-v1",
+            "Origin": "{base}",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+          },
+          "json": {
+            "movieId": "{movieId}",
+            "playUrl": "{playUrl}"
+          },
+          "as": "ticket"
+        },
+        {
+          "op": "json_path",
+          "from": "ticket",
+          "path": "playUrl",
+          "as": "signedUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "signedUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "dizisol-dizi",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · DiziSol",
+      "lang": "tr",
+      "base": "https://dizisol.com",
+      "domainKey": "DiziSol",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9",
+        "Accept": "application/json, text/plain, */*"
+      },
+      "audioHeaders": {
+        "Origin": "{base}",
+        "Referer": "{base}/",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept": "*/*"
+      },
+      "series": {
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/api/movies/search?q={q}&paged=1&page=1&limit=30",
+        "maxCandidates": 3,
+        "pick": [
+          "\"tmdbId\"\\s*:\\s*(\\d+)(?=[^{}]{0,300}?(?:\\\"type\\\"|\\\"media_type\\\")\\s*:\\s*\"tv\")",
+          "(?:\\\"type\\\"|\\\"media_type\\\")\\s*:\\s*\\\"tv\\\"[^{}]{0,300}?\\\"tmdbId\\\"\\s*:\\s*(\\d+)"
+        ]
+      },
+      "steps": [
+        {
+          "op": "regex",
+          "from": "page",
+          "pattern": "(?:^|/)(\\d+)/?$",
+          "group": 1,
+          "as": "tmdbId"
+        },
+        {
+          "op": "http_get",
+          "url": "{base}/api/movies/by-tmdb/{tmdbId}?season={season}&episode={episode}&type=tv",
+          "referer": "{base}/",
+          "as": "detail"
+        },
+        {
+          "op": "json_path",
+          "from": "detail",
+          "path": "id",
+          "as": "movieId"
+        },
+        {
+          "op": "json_path",
+          "from": "detail",
+          "path": "m3u8Url",
+          "as": "playUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playUrl",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "regex",
+          "from": "playUrl",
+          "pattern": "^https?://([a-z0-9-]+)\\.workers\\.dev",
+          "group": 1,
+          "as": "provider"
+        },
+        {
+          "op": "replace",
+          "from": "provider",
+          "pattern": "^rapid$",
+          "with": "rapidrame",
+          "as": "provider"
+        },
+        {
+          "op": "replace",
+          "from": "provider",
+          "pattern": "^dizipal$",
+          "with": "dizipal3008",
+          "as": "provider"
+        },
+        {
+          "op": "http_post",
+          "url": "{base}/api/playback/{provider}",
+          "referer": "{base}/",
+          "headers": {
+            "Content-Type": "application/json",
+            "x-playback-intent": "{provider}-v1",
+            "Origin": "{base}",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+          },
+          "json": {
+            "movieId": "{movieId}",
+            "playUrl": "{playUrl}"
+          },
+          "as": "ticket"
+        },
+        {
+          "op": "json_path",
+          "from": "ticket",
+          "path": "playUrl",
+          "as": "signedUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "signedUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
     }
   ]
 }

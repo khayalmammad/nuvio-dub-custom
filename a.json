@@ -2008,6 +2008,12 @@
           "as": "seriesUrl"
         },
         {
+          "op": "check",
+          "from": "seriesUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "seriesUrl"
+        },
+        {
           "op": "http_get",
           "url": "{seriesUrl}/",
           "referer": "{base}/",
@@ -2031,6 +2037,12 @@
           "as": "pageUrl"
         },
         {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "pageUrl"
+        },
+        {
           "op": "http_get",
           "url": "{pageUrl}",
           "referer": "{seriesUrl}/",
@@ -2042,6 +2054,12 @@
           "as": "html"
         },
         {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "html"
+        },
+        {
           "op": "regex",
           "from": "html",
           "pattern": "videoPlayerData\\(JSON\\.parse\\('(.*?)'\\)",
@@ -2050,11 +2068,23 @@
           "dotAll": true
         },
         {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "rawData"
+        },
+        {
           "op": "replace",
           "from": "rawData",
           "pattern": "\\\\u0022",
           "with": "\"",
           "as": "vpd"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "vpd"
         },
         {
           "op": "regex",
@@ -2066,6 +2096,12 @@
           "dotAll": true,
           "group": 1,
           "as": "svcLink"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "svcLink"
         },
         {
           "op": "regex",
@@ -2080,6 +2116,12 @@
         {
           "op": "base64",
           "as": "tpl"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "tpl"
         },
         {
           "op": "regex",
@@ -2101,6 +2143,12 @@
           "as": "embedUrl"
         },
         {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "embedUrl"
+        },
+        {
           "op": "replace",
           "from": "embedUrl",
           "pattern": "^//",
@@ -2108,11 +2156,23 @@
           "as": "embedUrl"
         },
         {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "embedUrl"
+        },
+        {
           "op": "regex",
           "from": "embedUrl",
           "pattern": "^(https?://[^/]+)",
           "group": 1,
           "as": "embedOrigin"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "embedOrigin"
         },
         {
           "op": "http_get",
@@ -2127,6 +2187,12 @@
             "Accept-Language": "tr-TR,tr;q=0.9"
           },
           "as": "embedHtml"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "embedHtml"
         },
         {
           "op": "replace",
@@ -2150,6 +2216,12 @@
           "as": "eh3"
         },
         {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "eh3"
+        },
+        {
           "op": "regex",
           "from": "eh3",
           "patterns": [
@@ -2159,6 +2231,12 @@
           ],
           "group": 1,
           "as": "masterUrl"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "masterUrl"
         },
         {
           "op": "hls_audio",

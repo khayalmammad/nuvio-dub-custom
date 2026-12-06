@@ -571,16 +571,15 @@
       "movie": {
         "stopOnImdbMatch": true,
         "queries": [
-          "{imdb}",
-          "{title} {year}",
-          "{title_tmdb} {year}"
+          "{title}",
+          "{title_tmdb}"
         ]
       },
       "search": {
-        "url": "{base}/search?q={q}",
+        "url": "{base}/search/?q={q}",
         "maxCandidates": 3,
         "pick": [
-          "href=\\\\\"https:\\\\/\\\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\/([^\"\\\\]+)\\\\/\\\\\""
+          "href=\\\\\"https?:\\\\?/\\\\?/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\?/([^\"\\\\]+?)\\\\?/?\\\\\""
         ]
       },
       "steps": [
@@ -593,7 +592,11 @@
           "op": "http_get",
           "url": "{pageUrl}",
           "referer": "{base}/",
-          "headers": {},
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9",
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+          },
           "as": "html"
         },
         {
@@ -614,20 +617,62 @@
         {
           "op": "regex",
           "from": "html",
-          "pattern": "rapidrame_id=([^&\"\\'\\s\\\\]+)",
+          "pattern": "data-video=\\\\?\"(\\d+)\\\\?\"",
           "group": 1,
-          "as": "rid"
+          "as": "vid"
         },
         {
-          "op": "set",
-          "value": "{base}/playerr/{rid}/",
+          "op": "http_get",
+          "url": "{base}/video/{vid}/",
+          "referer": "{pageUrl}",
+          "headers": {
+            "X-Requested-With": "fetch",
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
+          },
+          "as": "vresp"
+        },
+        {
+          "op": "replace",
+          "from": "vresp",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "vresp2"
+        },
+        {
+          "op": "regex",
+          "from": "vresp2",
+          "pattern": "<iframe[^>]*(?:data-src|src)=\\\\?\"([^\"\\\\]+)\\\\?\"",
+          "group": 1,
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^//",
+          "with": "https://",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^/(?!/)",
+          "with": "https://www.hdfilmcehennemi.nl/",
           "as": "playerUrl"
         },
         {
           "op": "http_get",
           "url": "{playerUrl}",
-          "referer": "{base}/",
-          "headers": {},
+          "referer": "{base}/video/{vid}/",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Sec-Fetch-Dest": "iframe",
+            "Sec-Fetch-Mode": "navigate",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9",
+            "Sec-Fetch-Site": "cross-site"
+          },
           "as": "playerHtml"
         },
         {
@@ -657,7 +702,10 @@
       ],
       "result": "audioFinal",
       "headers": {
-        "X-Requested-With": "fetch"
+        "X-Requested-With": "fetch",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
       }
     },
     {
@@ -675,16 +723,15 @@
       "movie": {
         "stopOnImdbMatch": true,
         "queries": [
-          "{imdb}",
-          "{title} {year}",
-          "{title_tmdb} {year}"
+          "{title}",
+          "{title_tmdb}"
         ]
       },
       "search": {
-        "url": "{base}/search?q={q}",
+        "url": "{base}/search/?q={q}",
         "maxCandidates": 3,
         "pick": [
-          "href=\\\\\"https:\\\\/\\\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\/([^\"\\\\]+)\\\\/\\\\\""
+          "href=\\\\\"https?:\\\\?/\\\\?/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\?/([^\"\\\\]+?)\\\\?/?\\\\\""
         ]
       },
       "steps": [
@@ -697,7 +744,11 @@
           "op": "http_get",
           "url": "{pageUrl}",
           "referer": "{base}/",
-          "headers": {},
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9",
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+          },
           "as": "html"
         },
         {
@@ -727,7 +778,10 @@
           "url": "{base}/video/{vid}/",
           "referer": "{pageUrl}",
           "headers": {
-            "X-Requested-With": "fetch"
+            "X-Requested-With": "fetch",
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
           },
           "as": "vresp"
         },
@@ -746,8 +800,15 @@
         {
           "op": "http_get",
           "url": "{playerUrl}",
-          "referer": "{base}/",
-          "headers": {},
+          "referer": "{base}/video/{vid}/",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Sec-Fetch-Dest": "iframe",
+            "Sec-Fetch-Mode": "navigate",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9",
+            "Sec-Fetch-Site": "same-origin"
+          },
           "as": "playerHtml"
         },
         {
@@ -777,7 +838,10 @@
       ],
       "result": "audioFinal",
       "headers": {
-        "X-Requested-With": "fetch"
+        "X-Requested-With": "fetch",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
       }
     },
     {
@@ -806,7 +870,6 @@
         "pick": [
           "href\\s*=\\s*[\"'](?:https?:\\/\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+)?\\/?(dizi\\/[^/\"'?#\\\\]+)\\/?[\"']",
           "href\\s*=\\s*\\\\?[\"']https?:\\\\?\\/\\\\?\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\?\\/(dizi\\\\?\\/[^\"\\\\/?#]+)\\\\?\\/?\\\\?[\"']",
-          "href\\s*=\\s*[\"'](?:https?:\\/\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+)?\\/?(dizi\\/[^/\"'?#\\\\]+)\\/?[\"']",
           "href=\\\\\"https:\\\\/\\\\/(?:www\\.)?hdfilmcehennemi\\.[a-z]+\\\\/(dizi\\\\/[^\"\\\\]+)\\\\/\\\\\""
         ]
       },
@@ -1735,7 +1798,10 @@
       "base": "https://www.hdfilmcehennemi2.biz",
       "domainKey": "HDFilmCehennemi2",
       "headers": {
-        "Accept": "application/json"
+        "Accept": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
       },
       "audioHeaders": {
         "Origin": "{embedOrigin}",
@@ -1766,7 +1832,9 @@
           "url": "{pageUrl}",
           "referer": "{base}/",
           "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
           },
           "as": "html"
         },
@@ -1795,9 +1863,13 @@
         {
           "op": "regex",
           "from": "vpd",
-          "pattern": "\"link\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"service_slug\"\\s*:\\s*\"vip\"",
           "group": 1,
-          "as": "vipLink"
+          "as": "vipLink",
+          "patterns": [
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"",
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\""
+          ],
+          "dotAll": true
         },
         {
           "op": "set",
@@ -1817,14 +1889,16 @@
             "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
             "Sec-Fetch-Dest": "iframe",
             "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Site": "cross-site"
+            "Sec-Fetch-Site": "cross-site",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
           },
           "as": "embedHtml"
         },
         {
           "op": "regex",
           "from": "embedHtml",
-          "pattern": "JSON\\.parse\\('([^']+)'\\)",
+          "pattern": "JSON\\.parse\\('((?:[^'\\\\]|\\\\.)+)'\\)",
           "group": 1,
           "as": "embedRaw"
         },
@@ -1874,7 +1948,10 @@
       "base": "https://www.hdfilmcehennemi2.biz",
       "domainKey": "HDFilmCehennemi2",
       "headers": {
-        "Accept": "application/json"
+        "Accept": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
       },
       "audioHeaders": {
         "Origin": "{embedOrigin}",
@@ -1890,8 +1967,10 @@
       },
       "steps": [
         {
-          "op": "set",
-          "value": "{page}",
+          "op": "replace",
+          "from": "page",
+          "pattern": "/+$",
+          "with": "",
           "as": "seriesUrl"
         },
         {
@@ -1899,7 +1978,9 @@
           "url": "{seriesUrl}/",
           "referer": "{base}/",
           "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
           },
           "as": "seriesHtml"
         },
@@ -1911,16 +1992,8 @@
           "expect": "imdb"
         },
         {
-          "op": "regex",
-          "from": "seriesHtml",
-          "pattern": "href\\s*=\\s*[\"'](?:https?://[^/\"']+)?/?(dizi/[^\"']*?/sezon-{season}/bolum-{episode}[^\"']*)[\"']",
-          "ignoreCase": true,
-          "group": 1,
-          "as": "episodePath"
-        },
-        {
           "op": "set",
-          "value": "{base}/{episodePath}",
+          "value": "{seriesUrl}/sezon-{season}/bolum-{episode}",
           "as": "pageUrl"
         },
         {
@@ -1928,7 +2001,9 @@
           "url": "{pageUrl}",
           "referer": "{seriesUrl}/",
           "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
           },
           "as": "html"
         },
@@ -1950,9 +2025,13 @@
         {
           "op": "regex",
           "from": "vpd",
-          "pattern": "\"link\"\\s*:\\s*\"([^\"]+)\"\\s*,\\s*\"service_slug\"\\s*:\\s*\"vip\"",
           "group": 1,
-          "as": "vipLink"
+          "as": "vipLink",
+          "patterns": [
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"",
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\""
+          ],
+          "dotAll": true
         },
         {
           "op": "set",
@@ -1972,14 +2051,16 @@
             "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
             "Sec-Fetch-Dest": "iframe",
             "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Site": "cross-site"
+            "Sec-Fetch-Site": "cross-site",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
           },
           "as": "embedHtml"
         },
         {
           "op": "regex",
           "from": "embedHtml",
-          "pattern": "JSON\\.parse\\('([^']+)'\\)",
+          "pattern": "JSON\\.parse\\('((?:[^'\\\\]|\\\\.)+)'\\)",
           "group": 1,
           "as": "embedRaw"
         },

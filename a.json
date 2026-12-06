@@ -2040,7 +2040,7 @@
       "audioDelayMs": 0,
       "label": "Türkçe Dublaj · DDiziBox",
       "lang": "tr",
-      "base": "https://ddizibox.click",
+      "base": "https://ddizibox.org",
       "domainKey": "DDiziBox",
       "headers": {
         "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
@@ -2056,9 +2056,8 @@
       "movie": {
         "stopOnImdbMatch": true,
         "queries": [
-          "{imdb}",
-          "{title} {year}",
-          "{title_tmdb} {year}"
+          "{title}",
+          "{title_tmdb}"
         ]
       },
       "search": {
@@ -2075,17 +2074,17 @@
           "as": "pageUrl"
         },
         {
+          "op": "replace",
+          "from": "pageUrl",
+          "pattern": "/+$",
+          "with": "",
+          "as": "pageUrl"
+        },
+        {
           "op": "http_get",
           "url": "{pageUrl}",
           "referer": "{base}/",
           "as": "html"
-        },
-        {
-          "op": "check",
-          "from": "html",
-          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
-          "ignoreCase": true,
-          "expect": "imdb"
         },
         {
           "op": "regex",
@@ -2159,7 +2158,7 @@
       "audioDelayMs": 0,
       "label": "Türkçe Dublaj · DDiziBox",
       "lang": "tr",
-      "base": "https://ddizibox.click",
+      "base": "https://ddizibox.org",
       "domainKey": "DDiziBox",
       "headers": {
         "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
@@ -2194,6 +2193,13 @@
           "as": "seriesUrl"
         },
         {
+          "op": "replace",
+          "from": "seriesUrl",
+          "pattern": "/+$",
+          "with": "",
+          "as": "seriesUrl"
+        },
+        {
           "op": "set",
           "value": "{seriesUrl}/sezon-{season}/bolum-{episode}",
           "as": "pageUrl"
@@ -2203,13 +2209,6 @@
           "url": "{pageUrl}",
           "referer": "{base}/",
           "as": "html"
-        },
-        {
-          "op": "check",
-          "from": "html",
-          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
-          "ignoreCase": true,
-          "expect": "imdb"
         },
         {
           "op": "regex",

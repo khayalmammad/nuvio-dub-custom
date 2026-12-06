@@ -1863,173 +1863,23 @@
         {
           "op": "regex",
           "from": "vpd",
-          "group": 1,
-          "as": "vipLink",
           "patterns": [
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"",
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\""
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"",
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\""
           ],
-          "dotAll": true
-        },
-        {
-          "op": "set",
-          "value": "https://vidload.top/player/{vipLink}",
-          "as": "embedUrl"
-        },
-        {
-          "op": "set",
-          "value": "https://vidload.top",
-          "as": "embedOrigin"
-        },
-        {
-          "op": "http_get",
-          "url": "{embedUrl}",
-          "referer": "{pageUrl}",
-          "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-            "Sec-Fetch-Dest": "iframe",
-            "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Site": "cross-site",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
-            "Accept-Language": "tr-TR,tr;q=0.9"
-          },
-          "as": "embedHtml"
-        },
-        {
-          "op": "regex",
-          "from": "embedHtml",
-          "pattern": "JSON\\.parse\\('((?:[^'\\\\]|\\\\.)+)'\\)",
+          "dotAll": true,
           "group": 1,
-          "as": "embedRaw"
-        },
-        {
-          "op": "replace",
-          "from": "embedRaw",
-          "pattern": "\\\\u0022",
-          "with": "\"",
-          "as": "e1"
-        },
-        {
-          "op": "replace",
-          "from": "e1",
-          "pattern": "\\\\u0026",
-          "with": "&",
-          "as": "e2"
-        },
-        {
-          "op": "replace",
-          "from": "e2",
-          "pattern": "\\\\+/",
-          "with": "/",
-          "as": "embedJson"
-        },
-        {
-          "op": "regex",
-          "from": "embedJson",
-          "pattern": "\"file\"\\s*:\\s*\"(https?://[^\"]+?\\.m3u8[^\"]*)\"",
-          "group": 1,
-          "as": "masterUrl"
-        },
-        {
-          "op": "hls_audio",
-          "from": "masterUrl",
-          "lang": "tr",
-          "as": "audioFinal"
-        }
-      ],
-      "result": "audioFinal"
-    },
-    {
-      "id": "hdfilmcehennemi2-moly",
-      "enabled": true,
-      "audioDelayMs": 0,
-      "label": "Türkçe Dublaj · FilmC2 (Moly)",
-      "lang": "tr",
-      "base": "https://www.hdfilmcehennemi2.biz",
-      "domainKey": "HDFilmCehennemi2",
-      "headers": {
-        "Accept": "application/json",
-        "X-Requested-With": "XMLHttpRequest",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
-        "Accept-Language": "tr-TR,tr;q=0.9"
-      },
-      "audioHeaders": {
-        "Origin": "{embedOrigin}",
-        "Referer": "{embedOrigin}/"
-      },
-      "movie": {
-        "stopOnImdbMatch": true,
-        "queries": [
-          "{title}",
-          "{title_tmdb}"
-        ]
-      },
-      "search": {
-        "url": "{base}/api/search?q={q}",
-        "maxCandidates": 3,
-        "pick": [
-          "\"slug\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"contentableType\"\\s*:\\s*\"[^\"]*Movie\""
-        ]
-      },
-      "steps": [
-        {
-          "op": "set",
-          "value": "{page}/",
-          "as": "pageUrl"
-        },
-        {
-          "op": "http_get",
-          "url": "{pageUrl}",
-          "referer": "{base}/",
-          "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
-            "Accept-Language": "tr-TR,tr;q=0.9"
-          },
-          "as": "html"
-        },
-        {
-          "op": "check",
-          "from": "html",
-          "pattern": "imdb\\.com/title/(tt\\d+)",
-          "ignoreCase": true,
-          "expect": "imdb"
-        },
-        {
-          "op": "regex",
-          "from": "html",
-          "pattern": "videoPlayerData\\(JSON\\.parse\\('(.*?)'\\)",
-          "group": 1,
-          "as": "rawData",
-          "dotAll": true
-        },
-        {
-          "op": "replace",
-          "from": "rawData",
-          "pattern": "\\\\u0022",
-          "with": "\"",
-          "as": "vpd"
+          "as": "svcLink"
         },
         {
           "op": "regex",
           "from": "vpd",
           "patterns": [
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"",
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\""
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"",
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\""
           ],
           "dotAll": true,
-          "group": 1,
-          "as": "molyLink"
-        },
-        {
-          "op": "regex",
-          "from": "vpd",
-          "patterns": [
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"",
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\""
-          ],
-          "dotAll": true,
-          "group": 1
+          "group": 2
         },
         {
           "op": "base64",
@@ -2051,7 +1901,7 @@
         },
         {
           "op": "set",
-          "value": "{embedPre}{molyLink}{embedSuf}",
+          "value": "{embedPre}{svcLink}{embedSuf}",
           "as": "embedUrl"
         },
         {
@@ -2083,9 +1933,31 @@
           "as": "embedHtml"
         },
         {
-          "op": "regex",
+          "op": "replace",
           "from": "embedHtml",
+          "pattern": "\\\\u0022",
+          "with": "\"",
+          "as": "eh1"
+        },
+        {
+          "op": "replace",
+          "from": "eh1",
+          "pattern": "\\\\u0026",
+          "with": "&",
+          "as": "eh2"
+        },
+        {
+          "op": "replace",
+          "from": "eh2",
+          "pattern": "\\\\+/",
+          "with": "/",
+          "as": "eh3"
+        },
+        {
+          "op": "regex",
+          "from": "eh3",
           "patterns": [
+            "\"file\"\\s*:\\s*\"(https?://[^\"]+?\\.m3u8[^\"]*)\"",
             "sources:\\s*\\[\\{\\s*file:\\s*[\"']([^\"']+\\.m3u8[^\"']*)[\"']",
             "file:\\s*[\"'](https?://[^\"']+\\.m3u8[^\"']*)[\"']"
           ],
@@ -2187,192 +2059,23 @@
         {
           "op": "regex",
           "from": "vpd",
-          "group": 1,
-          "as": "vipLink",
           "patterns": [
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"",
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\""
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"",
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\""
           ],
-          "dotAll": true
-        },
-        {
-          "op": "set",
-          "value": "https://vidload.top/player/{vipLink}",
-          "as": "embedUrl"
-        },
-        {
-          "op": "set",
-          "value": "https://vidload.top",
-          "as": "embedOrigin"
-        },
-        {
-          "op": "http_get",
-          "url": "{embedUrl}",
-          "referer": "{pageUrl}",
-          "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-            "Sec-Fetch-Dest": "iframe",
-            "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Site": "cross-site",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
-            "Accept-Language": "tr-TR,tr;q=0.9"
-          },
-          "as": "embedHtml"
-        },
-        {
-          "op": "regex",
-          "from": "embedHtml",
-          "pattern": "JSON\\.parse\\('((?:[^'\\\\]|\\\\.)+)'\\)",
+          "dotAll": true,
           "group": 1,
-          "as": "embedRaw"
-        },
-        {
-          "op": "replace",
-          "from": "embedRaw",
-          "pattern": "\\\\u0022",
-          "with": "\"",
-          "as": "e1"
-        },
-        {
-          "op": "replace",
-          "from": "e1",
-          "pattern": "\\\\u0026",
-          "with": "&",
-          "as": "e2"
-        },
-        {
-          "op": "replace",
-          "from": "e2",
-          "pattern": "\\\\+/",
-          "with": "/",
-          "as": "embedJson"
-        },
-        {
-          "op": "regex",
-          "from": "embedJson",
-          "pattern": "\"file\"\\s*:\\s*\"(https?://[^\"]+?\\.m3u8[^\"]*)\"",
-          "group": 1,
-          "as": "masterUrl"
-        },
-        {
-          "op": "hls_audio",
-          "from": "masterUrl",
-          "lang": "tr",
-          "as": "audioFinal"
-        }
-      ],
-      "result": "audioFinal",
-      "series": {
-        "stopOnImdbMatch": true,
-        "queries": [
-          "{title}",
-          "{title_tmdb}"
-        ]
-      }
-    },
-    {
-      "id": "hdfilmcehennemi2-dizi-moly",
-      "enabled": true,
-      "audioDelayMs": 0,
-      "label": "Türkçe Dublaj · FilmC2 (Moly)",
-      "lang": "tr",
-      "base": "https://www.hdfilmcehennemi2.biz",
-      "domainKey": "HDFilmCehennemi2",
-      "headers": {
-        "Accept": "application/json",
-        "X-Requested-With": "XMLHttpRequest",
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
-        "Accept-Language": "tr-TR,tr;q=0.9"
-      },
-      "audioHeaders": {
-        "Origin": "{embedOrigin}",
-        "Referer": "{embedOrigin}/"
-      },
-      "search": {
-        "url": "{base}/api/search?q={q}",
-        "maxCandidates": 3,
-        "pick": [
-          "\"slug\"\\s*:\\s*\"([^\\\"]+)\"[^{}]*?\"contentableType\"\\s*:\\s*\"[^\\\"]*Series\"",
-          "\"contentableType\"\\s*:\\s*\"[^\\\"]*Series\"[^{}]*?\"slug\"\\s*:\\s*\"([^\\\"]+)\""
-        ]
-      },
-      "steps": [
-        {
-          "op": "replace",
-          "from": "page",
-          "pattern": "/+$",
-          "with": "",
-          "as": "seriesUrl"
-        },
-        {
-          "op": "http_get",
-          "url": "{seriesUrl}/",
-          "referer": "{base}/",
-          "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
-            "Accept-Language": "tr-TR,tr;q=0.9"
-          },
-          "as": "seriesHtml"
-        },
-        {
-          "op": "check",
-          "from": "seriesHtml",
-          "pattern": "imdb\\.com/title/(tt\\d+)",
-          "ignoreCase": true,
-          "expect": "imdb"
-        },
-        {
-          "op": "set",
-          "value": "{seriesUrl}/sezon-{season}/bolum-{episode}",
-          "as": "pageUrl"
-        },
-        {
-          "op": "http_get",
-          "url": "{pageUrl}",
-          "referer": "{seriesUrl}/",
-          "headers": {
-            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
-            "Accept-Language": "tr-TR,tr;q=0.9"
-          },
-          "as": "html"
-        },
-        {
-          "op": "regex",
-          "from": "html",
-          "pattern": "videoPlayerData\\(JSON\\.parse\\('(.*?)'\\)",
-          "group": 1,
-          "as": "rawData",
-          "dotAll": true
-        },
-        {
-          "op": "replace",
-          "from": "rawData",
-          "pattern": "\\\\u0022",
-          "with": "\"",
-          "as": "vpd"
+          "as": "svcLink"
         },
         {
           "op": "regex",
           "from": "vpd",
           "patterns": [
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"",
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\""
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"",
+            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\""
           ],
           "dotAll": true,
-          "group": 1,
-          "as": "molyLink"
-        },
-        {
-          "op": "regex",
-          "from": "vpd",
-          "patterns": [
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"",
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\""
-          ],
-          "dotAll": true,
-          "group": 1
+          "group": 2
         },
         {
           "op": "base64",
@@ -2394,7 +2097,7 @@
         },
         {
           "op": "set",
-          "value": "{embedPre}{molyLink}{embedSuf}",
+          "value": "{embedPre}{svcLink}{embedSuf}",
           "as": "embedUrl"
         },
         {
@@ -2426,9 +2129,31 @@
           "as": "embedHtml"
         },
         {
-          "op": "regex",
+          "op": "replace",
           "from": "embedHtml",
+          "pattern": "\\\\u0022",
+          "with": "\"",
+          "as": "eh1"
+        },
+        {
+          "op": "replace",
+          "from": "eh1",
+          "pattern": "\\\\u0026",
+          "with": "&",
+          "as": "eh2"
+        },
+        {
+          "op": "replace",
+          "from": "eh2",
+          "pattern": "\\\\+/",
+          "with": "/",
+          "as": "eh3"
+        },
+        {
+          "op": "regex",
+          "from": "eh3",
           "patterns": [
+            "\"file\"\\s*:\\s*\"(https?://[^\"]+?\\.m3u8[^\"]*)\"",
             "sources:\\s*\\[\\{\\s*file:\\s*[\"']([^\"']+\\.m3u8[^\"']*)[\"']",
             "file:\\s*[\"'](https?://[^\"']+\\.m3u8[^\"']*)[\"']"
           ],

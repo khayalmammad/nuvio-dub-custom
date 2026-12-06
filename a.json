@@ -1638,20 +1638,12 @@
           "pattern": "data-player-name=\"([^\"]*)\"\\s+data-part-key=\"([^\"]*)\""
         },
         {
-          "op": "http_post",
-          "url": "{ajaxUrl}",
+          "op": "http_get",
+          "url": "{ajaxUrl}?action=get_video_url&nonce={nonce}&post_id={postId}&player_name={playerName}&part_key={partKey}&taze=1",
           "referer": "{epPage}",
           "headers": {
             "X-Requested-With": "XMLHttpRequest",
             "Origin": "{base}"
-          },
-          "form": {
-            "action": "get_video_url",
-            "nonce": "{nonce}",
-            "post_id": "{postId}",
-            "player_name": "{playerName}",
-            "part_key": "{partKey}",
-            "taze": "1"
           },
           "as": "ajax"
         },
@@ -2087,6 +2079,13 @@
           "as": "html"
         },
         {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
           "op": "regex",
           "from": "html",
           "pattern": "data-pv=\"([^\"]+)\"",
@@ -2209,6 +2208,13 @@
           "url": "{pageUrl}",
           "referer": "{base}/",
           "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
         },
         {
           "op": "regex",

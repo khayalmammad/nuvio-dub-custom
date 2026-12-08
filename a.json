@@ -4569,7 +4569,7 @@
     },
     {
       "id": "dizilife",
-      "enabled": false,
+      "enabled": true,
       "audioDelayMs": 0,
       "label": "Türkçe Dublaj · DiziLife",
       "lang": "tr",
@@ -4705,8 +4705,13 @@
           "as": "playerHtml"
         },
         {
-          "op": "regex",
+          "op": "aes_salted_decrypt",
           "from": "playerHtml",
+          "as": "decodedHtml"
+        },
+        {
+          "op": "regex",
+          "from": "decodedHtml",
           "patterns": [
             "file\\s*:\\s*[\"']([^\"']+)[\"']",
             "(https?://[^\"'\\s<>]+?\\.m3u8(?:\\?[^\"'\\s<>]*)?)"
@@ -4787,7 +4792,7 @@
     },
     {
       "id": "dizilife-dizi",
-      "enabled": false,
+      "enabled": true,
       "audioDelayMs": 0,
       "label": "Türkçe Dublaj · DiziLife",
       "lang": "tr",
@@ -4923,8 +4928,13 @@
           "as": "playerHtml"
         },
         {
-          "op": "regex",
+          "op": "aes_salted_decrypt",
           "from": "playerHtml",
+          "as": "decodedHtml"
+        },
+        {
+          "op": "regex",
+          "from": "decodedHtml",
           "patterns": [
             "file\\s*:\\s*[\"']([^\"']+)[\"']",
             "(https?://[^\"'\\s<>]+?\\.m3u8(?:\\?[^\"'\\s<>]*)?)"

@@ -2081,6 +2081,45 @@
           "as": "vpd"
         },
         {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\u0026",
+          "with": "&",
+          "as": "vpd",
+          "ignoreCase": true
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\u002F",
+          "with": "/",
+          "as": "vpd",
+          "ignoreCase": true
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\u003D",
+          "with": "=",
+          "as": "vpd",
+          "ignoreCase": true
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\u002B",
+          "with": "+",
+          "as": "vpd",
+          "ignoreCase": true
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "vpd"
+        },
+        {
           "op": "check",
           "from": "pageUrl",
           "pattern": "(ZZPROBEZZ)",
@@ -2090,8 +2129,7 @@
           "op": "regex",
           "from": "vpd",
           "patterns": [
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"",
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\""
+            "\"(?:dual|tr|dublaj|tr-dublaj|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{(?=[^{}]*\"link\"\\s*:\\s*\"([^\"]+)\")(?=[^{}]*\"template\"\\s*:\\s*\"([^\"]+)\")(?=[^{}]*\"service_slug\"\\s*:\\s*\"vip\")[^{}]*\\}"
           ],
           "dotAll": true,
           "group": 1,
@@ -2107,8 +2145,7 @@
           "op": "regex",
           "from": "vpd",
           "patterns": [
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"vip\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\"",
-            "\"(?:tr|dual|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{[^{}]*?\"link\"\\s*:\\s*\"([^\"]+)\"[^{}]*?\"service_slug\"\\s*:\\s*\"moly\"[^{}]*?\"template\"\\s*:\\s*\"([^\"]+)\""
+            "\"(?:dual|tr|dublaj|tr-dublaj|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{(?=[^{}]*\"link\"\\s*:\\s*\"([^\"]+)\")(?=[^{}]*\"template\"\\s*:\\s*\"([^\"]+)\")(?=[^{}]*\"service_slug\"\\s*:\\s*\"vip\")[^{}]*\\}"
           ],
           "dotAll": true,
           "group": 2
@@ -2227,7 +2264,327 @@
           "patterns": [
             "\"file\"\\s*:\\s*\"(https?://[^\"]+?\\.m3u8[^\"]*)\"",
             "sources:\\s*\\[\\{\\s*file:\\s*[\"']([^\"']+\\.m3u8[^\"']*)[\"']",
-            "file:\\s*[\"'](https?://[^\"']+\\.m3u8[^\"']*)[\"']"
+            "file:\\s*[\"'](https?://[^\"']+\\.m3u8[^\"']*)[\"']",
+            "[\"']file[\"']\\s*:\\s*[\"'](https?://[^\"']+?\\.m3u8[^\"']*)[\"']"
+          ],
+          "group": 1,
+          "as": "masterUrl"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "masterUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "masterUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal",
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      }
+    },
+    {
+      "id": "hdfilmcehennemi2-dizi-moly",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · FilmC2 · Moly",
+      "lang": "tr",
+      "base": "https://www.hdfilmcehennemi2.biz",
+      "domainKey": "HDFilmCehennemi2",
+      "headers": {
+        "Accept": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{embedOrigin}",
+        "Referer": "{embedOrigin}/"
+      },
+      "search": {
+        "url": "{base}/api/search?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "\"slug\"\\s*:\\s*\"([^\\\"]+)\"[^{}]*?\"contentableType\"\\s*:\\s*\"[^\\\"]*Series\"",
+          "\"contentableType\"\\s*:\\s*\"[^\\\"]*Series\"[^{}]*?\"slug\"\\s*:\\s*\"([^\\\"]+)\""
+        ]
+      },
+      "steps": [
+        {
+          "op": "replace",
+          "from": "page",
+          "pattern": "/+$",
+          "with": "",
+          "as": "seriesUrl"
+        },
+        {
+          "op": "check",
+          "from": "seriesUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "seriesUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{seriesUrl}/",
+          "referer": "{base}/",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
+          },
+          "as": "seriesHtml"
+        },
+        {
+          "op": "check",
+          "from": "seriesHtml",
+          "pattern": "imdb\\.com/title/(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "set",
+          "value": "{seriesUrl}/sezon-{season}/bolum-{episode}",
+          "as": "pageUrl"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{seriesUrl}/",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
+          },
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "html"
+        },
+        {
+          "op": "regex",
+          "from": "html",
+          "pattern": "videoPlayerData\\(JSON\\.parse\\('(.*?)'\\)",
+          "group": 1,
+          "as": "rawData",
+          "dotAll": true
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "rawData"
+        },
+        {
+          "op": "replace",
+          "from": "rawData",
+          "pattern": "\\\\u0022",
+          "with": "\"",
+          "as": "vpd"
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\u0026",
+          "with": "&",
+          "as": "vpd",
+          "ignoreCase": true
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\u002F",
+          "with": "/",
+          "as": "vpd",
+          "ignoreCase": true
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\u003D",
+          "with": "=",
+          "as": "vpd",
+          "ignoreCase": true
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\u002B",
+          "with": "+",
+          "as": "vpd",
+          "ignoreCase": true
+        },
+        {
+          "op": "replace",
+          "from": "vpd",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "vpd"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "vpd"
+        },
+        {
+          "op": "regex",
+          "from": "vpd",
+          "patterns": [
+            "\"(?:dual|tr|dublaj|tr-dublaj|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{(?=[^{}]*\"link\"\\s*:\\s*\"([^\"]+)\")(?=[^{}]*\"template\"\\s*:\\s*\"([^\"]+)\")(?=[^{}]*\"service_slug\"\\s*:\\s*\"moly\")[^{}]*\\}"
+          ],
+          "dotAll": true,
+          "group": 1,
+          "as": "svcLink"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "svcLink"
+        },
+        {
+          "op": "regex",
+          "from": "vpd",
+          "patterns": [
+            "\"(?:dual|tr|dublaj|tr-dublaj|[a-z_-]*dub[a-z_-]*)\"\\s*:\\s*\\[[^\\]]*?\\{(?=[^{}]*\"link\"\\s*:\\s*\"([^\"]+)\")(?=[^{}]*\"template\"\\s*:\\s*\"([^\"]+)\")(?=[^{}]*\"service_slug\"\\s*:\\s*\"moly\")[^{}]*\\}"
+          ],
+          "dotAll": true,
+          "group": 2
+        },
+        {
+          "op": "base64",
+          "as": "tpl"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "tpl"
+        },
+        {
+          "op": "regex",
+          "from": "tpl",
+          "pattern": "(?:data-src|src)=\"((?:https?:)?//[^\"]*?)[{]url[}]",
+          "group": 1,
+          "as": "embedPre"
+        },
+        {
+          "op": "regex",
+          "from": "tpl",
+          "pattern": "(?:data-src|src)=\"[^\"]*?[{]url[}]([^\"]*)\"",
+          "group": 1,
+          "as": "embedSuf"
+        },
+        {
+          "op": "set",
+          "value": "{embedPre}{svcLink}{embedSuf}",
+          "as": "embedUrl"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "embedUrl"
+        },
+        {
+          "op": "replace",
+          "from": "embedUrl",
+          "pattern": "^//",
+          "with": "https://",
+          "as": "embedUrl"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "embedUrl"
+        },
+        {
+          "op": "regex",
+          "from": "embedUrl",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "embedOrigin"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "embedOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{embedUrl}",
+          "referer": "{pageUrl}",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Sec-Fetch-Dest": "iframe",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "cross-site",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            "Accept-Language": "tr-TR,tr;q=0.9"
+          },
+          "as": "embedHtml"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "embedHtml"
+        },
+        {
+          "op": "replace",
+          "from": "embedHtml",
+          "pattern": "\\\\u0022",
+          "with": "\"",
+          "as": "eh1"
+        },
+        {
+          "op": "replace",
+          "from": "eh1",
+          "pattern": "\\\\u0026",
+          "with": "&",
+          "as": "eh2"
+        },
+        {
+          "op": "replace",
+          "from": "eh2",
+          "pattern": "\\\\+/",
+          "with": "/",
+          "as": "eh3"
+        },
+        {
+          "op": "check",
+          "from": "pageUrl",
+          "pattern": "(ZZPROBEZZ)",
+          "expect": "eh3"
+        },
+        {
+          "op": "regex",
+          "from": "eh3",
+          "patterns": [
+            "\"file\"\\s*:\\s*\"(https?://[^\"]+?\\.m3u8[^\"]*)\"",
+            "sources:\\s*\\[\\{\\s*file:\\s*[\"']([^\"']+\\.m3u8[^\"']*)[\"']",
+            "file:\\s*[\"'](https?://[^\"']+\\.m3u8[^\"']*)[\"']",
+            "[\"']file[\"']\\s*:\\s*[\"'](https?://[^\"']+?\\.m3u8[^\"']*)[\"']"
           ],
           "group": 1,
           "as": "masterUrl"

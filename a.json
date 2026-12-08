@@ -5002,6 +5002,386 @@
         }
       ],
       "result": "audioFinal"
+    },
+    {
+      "id": "turkcedizi",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · TürkçeDizi",
+      "lang": "tr",
+      "base": "https://turkcedizi.com",
+      "domainKey": "TurkceDizi",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerOrigin}/",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept": "*/*"
+      },
+      "movie": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/api/search?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "\\{(?=[^{}]*\"type\"\\s*:\\s*\"(?:movie|film)\")(?=[^{}]*\"href\"\\s*:\\s*\"([^\"\\\\]+)\")(?=[^{}]*\"title\"\\s*:\\s*\"([^\"\\\\]*)\")[^{}]*\\}"
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}",
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "replace",
+          "from": "html",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "cleanHtml"
+        },
+        {
+          "op": "replace",
+          "from": "cleanHtml",
+          "pattern": "\\\\\"",
+          "with": "\"",
+          "as": "cleanHtml"
+        },
+        {
+          "op": "regex",
+          "from": "cleanHtml",
+          "pattern": "\"iframeUrl\"\\s*:\\s*\"([^\"]+)",
+          "group": 1,
+          "as": "frameRaw"
+        },
+        {
+          "op": "set",
+          "value": "{base}",
+          "as": "frameOrigin"
+        },
+        {
+          "op": "set",
+          "value": "{base}/",
+          "as": "frameDir"
+        },
+        {
+          "op": "set",
+          "value": "{frameOrigin}|{frameDir}|{frameRaw}",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^[^|]*\\|[^|]*\\|(https?://.*)$",
+          "with": "\\1",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^[^|]*\\|[^|]*\\|(//.*)$",
+          "with": "https:\\1",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^([^|]*)\\|[^|]*\\|(/.*)$",
+          "with": "\\1\\2",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^[^|]*\\|([^|]*)\\|([^|]+)$",
+          "with": "\\1\\2",
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{pageUrl}",
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "window\\.__PLAYER__\\s*=\\s*(\\{[\\s\\S]*?\\});",
+          "group": 1,
+          "as": "playerConfig"
+        },
+        {
+          "op": "json_path",
+          "from": "playerConfig",
+          "path": "stream",
+          "as": "srcRaw"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "[^/]*$",
+          "with": "",
+          "as": "masterUrlDir"
+        },
+        {
+          "op": "set",
+          "value": "{playerOrigin}|{masterUrlDir}|{srcRaw}",
+          "as": "masterUrl"
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^[^|]*\\|[^|]*\\|(https?://.*)$",
+          "with": "\\1",
+          "as": "masterUrl"
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^[^|]*\\|[^|]*\\|(//.*)$",
+          "with": "https:\\1",
+          "as": "masterUrl"
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^([^|]*)\\|[^|]*\\|(/.*)$",
+          "with": "\\1\\2",
+          "as": "masterUrl"
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^[^|]*\\|([^|]*)\\|([^|]+)$",
+          "with": "\\1\\2",
+          "as": "masterUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "masterUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
+    },
+    {
+      "id": "turkcedizi-dizi",
+      "enabled": true,
+      "audioDelayMs": 0,
+      "label": "Türkçe Dublaj · TürkçeDizi",
+      "lang": "tr",
+      "base": "https://turkcedizi.com",
+      "domainKey": "TurkceDizi",
+      "headers": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9"
+      },
+      "audioHeaders": {
+        "Origin": "{playerOrigin}",
+        "Referer": "{playerOrigin}/",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+        "Accept": "*/*"
+      },
+      "series": {
+        "stopOnImdbMatch": true,
+        "queries": [
+          "{title}",
+          "{title_tmdb}"
+        ]
+      },
+      "search": {
+        "url": "{base}/api/search?q={q}",
+        "maxCandidates": 3,
+        "pick": [
+          "\\{(?=[^{}]*\"type\"\\s*:\\s*\"series\")(?=[^{}]*\"href\"\\s*:\\s*\"([^\"\\\\]+)\")(?=[^{}]*\"title\"\\s*:\\s*\"([^\"\\\\]*)\")[^{}]*\\}"
+        ]
+      },
+      "steps": [
+        {
+          "op": "set",
+          "value": "{page}?sezon={season}&bolum={episode}",
+          "as": "pageUrl"
+        },
+        {
+          "op": "http_get",
+          "url": "{pageUrl}",
+          "referer": "{base}/",
+          "as": "html"
+        },
+        {
+          "op": "check",
+          "from": "html",
+          "pattern": "(?:imdb\\.com/title/|imdb_?id[\\\"']?\\s*[:=]\\s*[\\\"']?)(tt\\d+)",
+          "ignoreCase": true,
+          "expect": "imdb"
+        },
+        {
+          "op": "replace",
+          "from": "html",
+          "pattern": "\\\\/",
+          "with": "/",
+          "as": "cleanHtml"
+        },
+        {
+          "op": "replace",
+          "from": "cleanHtml",
+          "pattern": "\\\\\"",
+          "with": "\"",
+          "as": "cleanHtml"
+        },
+        {
+          "op": "regex",
+          "from": "cleanHtml",
+          "pattern": "\"iframeUrl\"\\s*:\\s*\"([^\"]+)",
+          "group": 1,
+          "as": "frameRaw"
+        },
+        {
+          "op": "set",
+          "value": "{base}",
+          "as": "frameOrigin"
+        },
+        {
+          "op": "set",
+          "value": "{base}/",
+          "as": "frameDir"
+        },
+        {
+          "op": "set",
+          "value": "{frameOrigin}|{frameDir}|{frameRaw}",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^[^|]*\\|[^|]*\\|(https?://.*)$",
+          "with": "\\1",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^[^|]*\\|[^|]*\\|(//.*)$",
+          "with": "https:\\1",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^([^|]*)\\|[^|]*\\|(/.*)$",
+          "with": "\\1\\2",
+          "as": "playerUrl"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "^[^|]*\\|([^|]*)\\|([^|]+)$",
+          "with": "\\1\\2",
+          "as": "playerUrl"
+        },
+        {
+          "op": "regex",
+          "from": "playerUrl",
+          "pattern": "^(https?://[^/]+)",
+          "group": 1,
+          "as": "playerOrigin"
+        },
+        {
+          "op": "http_get",
+          "url": "{playerUrl}",
+          "referer": "{pageUrl}",
+          "as": "playerHtml"
+        },
+        {
+          "op": "regex",
+          "from": "playerHtml",
+          "pattern": "window\\.__PLAYER__\\s*=\\s*(\\{[\\s\\S]*?\\});",
+          "group": 1,
+          "as": "playerConfig"
+        },
+        {
+          "op": "json_path",
+          "from": "playerConfig",
+          "path": "stream",
+          "as": "srcRaw"
+        },
+        {
+          "op": "replace",
+          "from": "playerUrl",
+          "pattern": "[^/]*$",
+          "with": "",
+          "as": "masterUrlDir"
+        },
+        {
+          "op": "set",
+          "value": "{playerOrigin}|{masterUrlDir}|{srcRaw}",
+          "as": "masterUrl"
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^[^|]*\\|[^|]*\\|(https?://.*)$",
+          "with": "\\1",
+          "as": "masterUrl"
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^[^|]*\\|[^|]*\\|(//.*)$",
+          "with": "https:\\1",
+          "as": "masterUrl"
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^([^|]*)\\|[^|]*\\|(/.*)$",
+          "with": "\\1\\2",
+          "as": "masterUrl"
+        },
+        {
+          "op": "replace",
+          "from": "masterUrl",
+          "pattern": "^[^|]*\\|([^|]*)\\|([^|]+)$",
+          "with": "\\1\\2",
+          "as": "masterUrl"
+        },
+        {
+          "op": "hls_audio",
+          "from": "masterUrl",
+          "lang": "tr",
+          "as": "audioFinal"
+        }
+      ],
+      "result": "audioFinal"
     }
   ]
 }

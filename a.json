@@ -71,7 +71,7 @@
       {
         "op": "regex",
         "from": "videoJson",
-        "pattern": "\\{(?![^{}]*\"id\"\\s*:\\s*\"trailer\")(?=[^{}]*\"url\"\\s*:\\s*\"([^\"\\\\]*(?:\\\\/[^\"\\\\]*)*)\")[^{}]*\\}",
+        "pattern": "\\{(?![^{}]*\"id\"\\s*:\\s*\"trailer\")(?=[^{}]*\"url\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\/)+)\")[^{}]*\\}",
         "group": 1,
         "as": "playerRaw"
       },
@@ -240,7 +240,7 @@
       {
         "op": "regex",
         "from": "videoJson",
-        "pattern": "\\{(?![^{}]*\"id\"\\s*:\\s*\"trailer\")(?=[^{}]*\"url\"\\s*:\\s*\"([^\"\\\\]*(?:\\\\/[^\"\\\\]*)*)\")[^{}]*\\}",
+        "pattern": "\\{(?![^{}]*\"id\"\\s*:\\s*\"trailer\")(?=[^{}]*\"url\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\/)+)\")[^{}]*\\}",
         "group": 1,
         "as": "playerRaw"
       },
@@ -401,7 +401,7 @@
       {
         "op": "regex",
         "from": "videoJson",
-        "pattern": "\\{(?![^{}]*\"id\"\\s*:\\s*\"trailer\")(?=[^{}]*\"url\"\\s*:\\s*\"([^\"\\\\]*(?:\\\\/[^\"\\\\]*)*)\")[^{}]*\\}",
+        "pattern": "\\{(?![^{}]*\"id\"\\s*:\\s*\"trailer\")(?=[^{}]*\"url\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\/)+)\")[^{}]*\\}",
         "group": 1,
         "as": "playerRaw"
       },
@@ -570,7 +570,7 @@
       {
         "op": "regex",
         "from": "videoJson",
-        "pattern": "\\{(?![^{}]*\"id\"\\s*:\\s*\"trailer\")(?=[^{}]*\"url\"\\s*:\\s*\"([^\"\\\\]*(?:\\\\/[^\"\\\\]*)*)\")[^{}]*\\}",
+        "pattern": "\\{(?![^{}]*\"id\"\\s*:\\s*\"trailer\")(?=[^{}]*\"url\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\/)+)\")[^{}]*\\}",
         "group": 1,
         "as": "playerRaw"
       },
@@ -712,14 +712,42 @@
       },
       {
         "op": "regex",
-        "from": "seriesHtml",
-        "pattern": "href=\"(?:https?://[^\"/]+)?(/[^\"?#]*?-{season}-sezon-{episode}-bolum/)\"",
+        "from": "seriesUrl",
+        "pattern": "^(https?://[^/]+)",
         "group": 1,
-        "as": "epPath"
+        "as": "seriesOrigin"
+      },
+      {
+        "op": "regex",
+        "from": "seriesHtml",
+        "pattern": "href=\"((?:https?://[^\"/]+)?/[^\"?#]*?-{season}-sezon-{episode}-bolum/)\"",
+        "group": 1,
+        "as": "epHref"
       },
       {
         "op": "set",
-        "value": "{base}{epPath}",
+        "value": "{seriesOrigin}|{epHref}",
+        "as": "pageUrl"
+      },
+      {
+        "op": "replace",
+        "from": "pageUrl",
+        "pattern": "^[^|]+\\|(https?://.*)$",
+        "with": "\\1",
+        "as": "pageUrl"
+      },
+      {
+        "op": "replace",
+        "from": "pageUrl",
+        "pattern": "^[^|]+\\|(//.*)$",
+        "with": "https:\\1",
+        "as": "pageUrl"
+      },
+      {
+        "op": "replace",
+        "from": "pageUrl",
+        "pattern": "^([^|]+)\\|(/.*)$",
+        "with": "\\1\\2",
         "as": "pageUrl"
       },
       {
@@ -740,17 +768,72 @@
         "op": "regex",
         "from": "html",
         "patterns": [
-          "id=\"diziyouPlayer\"[^>]+src=\"[^\"\\n]*?/player/(\\d+)\\.html\"",
-          "<iframe[^>]+src=\"[^\"\\n]*?/player/(\\d+)\\.html\""
+          "id=\"diziyouPlayer\"[^>]+src=\"((?:[^\"]*?/)?player/\\d+\\.html(?:[?#][^\"]*)?)\"",
+          "<iframe[^>]+src=\"((?:[^\"]*?/)?player/\\d+\\.html(?:[?#][^\"]*)?)\""
         ],
+        "group": 1,
+        "as": "frameHref",
+        "ignoreCase": true
+      },
+      {
+        "op": "regex",
+        "from": "frameHref",
+        "pattern": "(?:^|/)player/(\\d+)\\.html",
         "group": 1,
         "as": "playerId",
         "ignoreCase": true
       },
       {
+        "op": "regex",
+        "from": "pageUrl",
+        "pattern": "^(https?://[^/]+)",
+        "group": 1,
+        "as": "episodeOrigin"
+      },
+      {
+        "op": "replace",
+        "from": "pageUrl",
+        "pattern": "[^/]*$",
+        "with": "",
+        "as": "episodeDir"
+      },
+      {
         "op": "set",
-        "value": "{base}/player/{playerId}_tr.html",
+        "value": "{episodeOrigin}|{episodeDir}|{frameHref}",
         "as": "playerUrl"
+      },
+      {
+        "op": "replace",
+        "from": "playerUrl",
+        "pattern": "^[^|]*\\|[^|]*\\|(https?://.*)$",
+        "with": "\\1",
+        "as": "playerUrl"
+      },
+      {
+        "op": "replace",
+        "from": "playerUrl",
+        "pattern": "^[^|]*\\|[^|]*\\|(//.*)$",
+        "with": "https:\\1",
+        "as": "playerUrl"
+      },
+      {
+        "op": "replace",
+        "from": "playerUrl",
+        "pattern": "^([^|]*)\\|[^|]*\\|(/.*)$",
+        "with": "\\1\\2",
+        "as": "playerUrl"
+      },
+      {
+        "op": "replace",
+        "from": "playerUrl",
+        "pattern": "^[^|]*\\|([^|]*)\\|([^|]+)$",
+        "with": "\\1\\2",
+        "as": "playerUrl"
+      },
+      {
+        "op": "set",
+        "value": "{seriesOrigin}/player/{playerId}_tr.html",
+        "as": "dubPlayerUrl"
       },
       {
         "op": "regex",
@@ -761,7 +844,7 @@
       },
       {
         "op": "http_get",
-        "url": "{playerUrl}",
+        "url": "{dubPlayerUrl}",
         "referer": "{pageUrl}",
         "as": "playerHtml"
       },
@@ -771,13 +854,6 @@
         "pattern": "<source[^>]+src=\"([^\"]+\\.m3u8[^\"]*)\"",
         "group": 1,
         "as": "srcRaw"
-      },
-      {
-        "op": "regex",
-        "from": "playerUrl",
-        "pattern": "^(https?://[^/]+)",
-        "group": 1,
-        "as": "masterUrlOrigin"
       },
       {
         "op": "replace",
@@ -795,7 +871,7 @@
       },
       {
         "op": "set",
-        "value": "{masterUrlOrigin}|{masterUrlDir}|{srcRaw}",
+        "value": "{playerOrigin}|{masterUrlDir}|{srcRaw}",
         "as": "masterUrl"
       },
       {
@@ -864,8 +940,8 @@
       "url": "{base}/ara?q={q}",
       "maxCandidates": 3,
       "pick": [
-        "<a\\b[^>]*href=\"([^\"]*/film/[^\"?#]+)\"[^>]*>\\s*<article class=\"media-card\"[\\s\\S]*?<div[^>]*class=\"[^\"]*font-display[^\"]*\"[^>]*>([^<]+)</div>",
-        "<a\\b[^>]*href=\"([^\"]*/film/[^\"?#]+)\"[^>]*>\\s*<article class=\"media-card\"[\\s\\S]*?alt=\"([^\"]+)\""
+        "<a\\b[^>]*href=\"([^\"]*/film/[^\"?#]+)\"[^>]*>\\s*<article class=\"media-card\"[^<]*(?:<(?!/article>)[^<]*)*?<div[^>]*class=\"[^\"]*font-display[^\"]*\"[^>]*>([^<]+)</div>",
+        "<a\\b[^>]*href=\"([^\"]*/film/[^\"?#]+)\"[^>]*>\\s*<article class=\"media-card\"[^<]*(?:<(?!/article>)[^<]*)*?alt=\"([^\"]+)\""
       ]
     },
     "steps": [
@@ -1082,8 +1158,8 @@
       "url": "{base}/ara?q={q}",
       "maxCandidates": 3,
       "pick": [
-        "<a\\b[^>]*href=\"([^\"]*/dizi/[^\"?#]+)\"[^>]*>\\s*<article class=\"media-card\"[\\s\\S]*?<div[^>]*class=\"[^\"]*font-display[^\"]*\"[^>]*>([^<]+)</div>",
-        "<a\\b[^>]*href=\"([^\"]*/dizi/[^\"?#]+)\"[^>]*>\\s*<article class=\"media-card\"[\\s\\S]*?alt=\"([^\"]+)\""
+        "<a\\b[^>]*href=\"([^\"]*/dizi/[^\"?#]+)\"[^>]*>\\s*<article class=\"media-card\"[^<]*(?:<(?!/article>)[^<]*)*?<div[^>]*class=\"[^\"]*font-display[^\"]*\"[^>]*>([^<]+)</div>",
+        "<a\\b[^>]*href=\"([^\"]*/dizi/[^\"?#]+)\"[^>]*>\\s*<article class=\"media-card\"[^<]*(?:<(?!/article>)[^<]*)*?alt=\"([^\"]+)\""
       ]
     },
     "steps": [
